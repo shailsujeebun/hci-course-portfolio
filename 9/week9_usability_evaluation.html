@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 9: Usability Evaluation | CS202 HCI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2DD4BF;
+            --secondary: #8B5CF6;
+            --accent: #F59E0B;
+            --success: #10B981;
+            --error: #EF4444;
+            --info: #3B82F6;
+            --dark: #0F172A;
+            --gray: #64748B;
+            --light: #F1F5F9;
+            --white: #FFFFFF;
+            --gradient-1: linear-gradient(135deg, #2DD4BF 0%, #3B82F6 100%);
+            --gradient-2: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+            --gradient-3: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        
+        /* Scientific/Lab aesthetic with grid pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(45, 212, 191, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45, 212, 191, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+        
+        .hero {
+            background: var(--gradient-1);
+            padding: 5rem 2rem 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            color: white;
+        }
+        
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: var(--light);
+            clip-path: polygon(0 50%, 100% 0, 100% 100%, 0 100%);
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.8s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            font-weight: 400;
+            animation: fadeIn 0.8s ease-out 0.3s both;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .nav-container {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 3px solid var(--primary);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-pills {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 1rem 2rem;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .nav-pill {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            background: white;
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(45, 212, 191, 0.2);
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+        
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 6vw;
+        }
+        
+        section {
+            background: white;
+            margin: 2rem auto;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 15px rgba(0, 0, 0, 0.03);
+            animation: fadeInUp 0.6s ease-out both;
+            border: 1px solid rgba(45, 212, 191, 0.1);
+            position: relative;
+        }
+        
+        section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--gradient-1);
+            border-radius: 20px 0 0 20px;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+        
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100px;
+            height: 4px;
+            background: var(--gradient-1);
+            border-radius: 2px;
+        }
+        
+        h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 2.5rem 0 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        h3::before {
+            content: '▸';
+            color: var(--primary);
+        }
+        
+        h4 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin: 1.5rem 0 1rem;
+        }
+        
+        .info-box, .tip-box, .warning-box {
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin: 2rem 0;
+            border-left: 5px solid;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+            border-left-color: var(--info);
+        }
+        
+        .tip-box {
+            background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+            border-left-color: var(--success);
+        }
+        
+        .warning-box {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border-left-color: var(--accent);
+        }
+        
+        .info-box::before { content: '📊'; }
+        .tip-box::before { content: '💡'; }
+        .warning-box::before { content: '⚠️'; }
+        
+        .info-box::before,
+        .tip-box::before,
+        .warning-box::before {
+            position: absolute;
+            right: 1.5rem;
+            top: 1.5rem;
+            font-size: 1.5rem;
+            opacity: 0.4;
+        }
+        
+        .test-simulator {
+            background: var(--dark);
+            color: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .test-simulator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-1);
+        }
+        
+        .scenario-moment {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(45, 212, 191, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .moment-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .choice-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 0.75rem 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .choice-option:hover {
+            background: rgba(45, 212, 191, 0.1);
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+        
+        .choice-option.correct {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success);
+        }
+        
+        .choice-option.wrong {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--error);
+        }
+        
+        .choice-icon {
+            font-size: 1.5rem;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .protocol-template {
+            background: var(--light);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid var(--primary);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+        }
+        
+        .protocol-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid var(--light);
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(45, 212, 191, 0.15);
+            border-color: var(--primary);
+        }
+        
+        .metric-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .metric-label {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-desc {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 2rem 0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .comparison-table th {
+            background: var(--dark);
+            color: white;
+            padding: 1.25rem;
+            font-weight: 700;
+            text-align: left;
+            border: none;
+        }
+        
+        .comparison-table td {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--light);
+            background: white;
+        }
+        
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .comparison-table tr:hover td {
+            background: rgba(45, 212, 191, 0.05);
+        }
+        
+        .do-dont-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .do-box, .dont-box {
+            border-radius: 16px;
+            padding: 2rem;
+            border: 3px solid;
+        }
+        
+        .do-box {
+            background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+            border-color: var(--success);
+        }
+        
+        .dont-box {
+            background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+            border-color: var(--error);
+        }
+        
+        .do-box h4, .dont-box h4 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .do-box h4 { color: var(--success); }
+        .dont-box h4 { color: var(--error); }
+        
+        .do-box ul, .dont-box ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 1rem;
+        }
+        
+        .do-box li, .dont-box li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .do-box li:last-child, .dont-box li:last-child {
+            border-bottom: none;
+        }
+        
+        .do-box li::before {
+            content: '✅ ';
+            margin-right: 0.5rem;
+        }
+        
+        .dont-box li::before {
+            content: '❌ ';
+            margin-right: 0.5rem;
+        }
+        
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 1rem;
+            margin: 0.75rem 0;
+            background: var(--light);
+            border-radius: 12px;
+            border-left: 4px solid var(--success);
+            position: relative;
+            padding-left: 3rem;
+        }
+        
+        .checklist li::before {
+            content: '☐';
+            position: absolute;
+            left: 1rem;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .btn {
+            background: var(--gradient-1);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+            font-family: 'Work Sans', sans-serif;
+            box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(45, 212, 191, 0.4);
+        }
+        
+        .tab-container {
+            margin: 2rem 0;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 3px solid var(--light);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--gray);
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-family: 'Work Sans', sans-serif;
+        }
+        
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .tab-button:hover {
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, rgba(45, 212, 191, 0.2) 0%, rgba(45, 212, 191, 0.3) 100%);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .stat-highlight {
+            display: inline-block;
+            background: var(--gradient-1);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 0 0.25rem;
+        }
+        
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 100%;
+            margin: 0 auto 2rem;
+        }
+        
+        .footer-section h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .footer-section a {
+            color: var(--gray);
+            text-decoration: none;
+            display: block;
+            margin: 0.5rem 0;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            section {
+                padding: 2rem 1.5rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .do-dont-grid,
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <a href="../index.html" style="position:absolute;top:20px;left:24px;color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.9rem;font-weight:500;z-index:2;transition:color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.8)'">← Course Home</a>
+        <div class="hero-badge">WEEK 9 - EVALUATION PHASE</div>
+        <h1>🧪 Usability Evaluation</h1>
+        <p class="subtitle">Testing with Real Users | CS202 HCI</p>
+    </div>
+
+    <nav class="nav-container">
+        <div class="nav-pills">
+            <a href="#why" class="nav-pill">🎯 Why Evaluate</a>
+            <a href="#planning" class="nav-pill">📋 Planning Tests</a>
+            <a href="#methods" class="nav-pill">🔍 Data Collection</a>
+            <a href="#simulator" class="nav-pill">🎮 Test Simulator</a>
+            <a href="#quiz" class="nav-pill">📝 Quiz</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Introduction -->
+        <section id="intro">
+            <h2>📚 Course Overview</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 2rem;">This week focuses on <span class="highlight">evaluating interface designs through user testing and observation</span>. You'll learn why evaluation is critical, how to plan usability tests, collect meaningful data, and gather feedback that improves your designs.</p>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-icon">👥</span>
+                    <div class="metric-label">5 Users</div>
+                    <div class="metric-desc">Find 85% of usability problems</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">⏱️</span>
+                    <div class="metric-label">45-60 min</div>
+                    <div class="metric-desc">Typical test session duration</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">💰</span>
+                    <div class="metric-label">RM50-100</div>
+                    <div class="metric-desc">Fair compensation in Malaysia</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">📊</span>
+                    <div class="metric-label">3-5 Tasks</div>
+                    <div class="metric-desc">Optimal number per session</div>
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <strong>Learning Objectives:</strong>
+                <ul style="margin-top: 1rem; margin-left: 1.5rem; line-height: 2;">
+                    <li>Understand why usability evaluation is essential</li>
+                    <li>Plan comprehensive usability tests with clear goals</li>
+                    <li>Recruit appropriate participants and write scenarios</li>
+                    <li>Master think-aloud protocol and observation techniques</li>
+                    <li>Collect both qualitative and quantitative data</li>
+                    <li>Facilitate tests professionally and ethically</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 1: Why Evaluate -->
+        <section id="why">
+            <h2>🎯 Part 1: Why Evaluate Usability?</h2>
+            
+            <h3>The Cost of Not Testing</h3>
+            <p style="margin-bottom: 2rem;">Without evaluation, designs fail in expensive ways. Testing saves money, time, and reputation.</p>
+
+            <div class="do-dont-grid">
+                <div class="do-box">
+                    <h4>✅ What Testing Achieves</h4>
+                    <ul>
+                        <li>Validates design decisions with real data</li>
+                        <li>Finds problems before expensive development</li>
+                        <li>Improves user satisfaction and retention</li>
+                        <li>Reduces customer support costs</li>
+                        <li>Creates competitive advantage</li>
+                        <li>Meets business goals effectively</li>
+                    </ul>
+                </div>
+                
+                <div class="dont-box">
+                    <h4>❌ What Happens Without Testing</h4>
+                    <ul>
+                        <li>Users can't complete critical tasks</li>
+                        <li>High abandonment and bounce rates</li>
+                        <li>Customer support overwhelmed</li>
+                        <li>Negative reviews damage reputation</li>
+                        <li>Lost revenue from frustrated users</li>
+                        <li>Expensive post-launch redesigns</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>When to Evaluate</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Phase</th>
+                        <th>What to Test</th>
+                        <th>Methods</th>
+                        <th>Benefits</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Early (Concepts)</strong></td>
+                        <td>Paper sketches, wireframes, concepts</td>
+                        <td>Paper prototyping, feedback sessions</td>
+                        <td>Cheap to change, explore alternatives</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Middle (Prototypes)</strong></td>
+                        <td>Interactive prototypes (Assignment 2!)</td>
+                        <td>Usability testing, think-aloud</td>
+                        <td>Catch major issues before coding</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Late (Beta)</strong></td>
+                        <td>Working system pre-launch</td>
+                        <td>Full usability testing, A/B tests</td>
+                        <td>Polish and fix before public release</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Post-Launch</strong></td>
+                        <td>Live system in production</td>
+                        <td>Analytics, surveys, continuous testing</td>
+                        <td>Ongoing improvement, new features</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="tip-box">
+                <strong>💡 Nielsen's Finding:</strong> Testing with <span class="stat-highlight">5 users</span> finds approximately <span class="stat-highlight">85%</span> of usability problems. Testing with 15 users doesn't find 3× more issues—there are diminishing returns. Multiple small tests are better than one large test!
+            </div>
+
+            <h3>Types of Evaluation</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-icon">🔄</span>
+                    <div class="metric-label">Formative</div>
+                    <div class="metric-desc">During design - improve iteratively</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">✅</span>
+                    <div class="metric-label">Summative</div>
+                    <div class="metric-desc">After design - measure success</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">⚖️</span>
+                    <div class="metric-label">Comparative</div>
+                    <div class="metric-desc">Compare design alternatives</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">🏆</span>
+                    <div class="metric-label">Competitive</div>
+                    <div class="metric-desc">Benchmark against competitors</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 2: Planning -->
+        <section id="planning">
+            <h2>📋 Part 2: Planning Your Evaluation</h2>
+            
+            <h3>Setting Evaluation Goals</h3>
+            <p style="margin-bottom: 1rem;">Clear goals focus your testing and make results actionable.</p>
+            
+            <div class="protocol-template">
+                <div class="protocol-section">
+                    <strong style="color: var(--primary); font-size: 1.2rem;">Example Research Questions:</strong>
+                    <ul style="margin-top: 1rem; line-height: 2;">
+                        <li>📍 Can users find the search feature within 10 seconds?</li>
+                        <li>⏱️ How long does it take to complete checkout?</li>
+                        <li>💭 Do users understand what "sync" means?</li>
+                        <li>🎨 Which design do users prefer: A or B?</li>
+                        <li>🚧 Where do users get stuck in the registration flow?</li>
+                        <li>📈 Can we improve task completion from 60% to 80%?</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>WHO: Recruiting Participants</h3>
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchTab('howmany')">How Many?</button>
+                    <button class="tab-button" onclick="switchTab('screening')">Screening</button>
+                    <button class="tab-button" onclick="switchTab('incentives')">Incentives</button>
+                </div>
+
+                <div id="howmany" class="tab-content active">
+                    <h4>How Many Participants?</h4>
+                    <p style="margin-bottom: 1rem;">For qualitative usability testing (finding issues):</p>
+                    <ul style="margin-left: 1.5rem; line-height: 2;">
+                        <li><strong>5-8 participants</strong> for most usability tests</li>
+                        <li><strong>3-5 participants</strong> per user group if you have distinct personas</li>
+                        <li><strong>More doesn't always help</strong> - diminishing returns after 5</li>
+                        <li><strong>Multiple rounds</strong> of 5 users > single round of 15</li>
+                    </ul>
+                    
+                    <div class="info-box" style="margin-top: 1.5rem;">
+                        <strong>Why 5 users?</strong><br>
+                        Research shows that after 5 users, you start seeing the same issues repeatedly. The 6th user rarely reveals completely new problems—better to fix what you found and test again.
+                    </div>
+                </div>
+
+                <div id="screening" class="tab-content">
+                    <h4>Screening Criteria</h4>
+                    <p style="margin-bottom: 1rem;">Recruit participants who match your target users:</p>
+                    
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Include If...</th>
+                                <th>Exclude If...</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Matches target demographic</td>
+                                <td>Works in UX/design (too expert)</td>
+                            </tr>
+                            <tr>
+                                <td>Uses similar products</td>
+                                <td>Never used similar products (too novice)</td>
+                            </tr>
+                            <tr>
+                                <td>Relevant experience level</td>
+                                <td>Tested for you before (bias)</td>
+                            </tr>
+                            <tr>
+                                <td>Appropriate tech comfort</td>
+                                <td>Friends/family (biased feedback)</td>
+                            </tr>
+                            <tr>
+                                <td>Available for test duration</td>
+                                <td>Can't commit to full session</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="incentives" class="tab-content">
+                    <h4>Compensating Participants</h4>
+                    <p style="margin-bottom: 1rem;"><strong>Malaysian Context:</strong> Fair compensation shows respect for participants' time.</p>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <span class="metric-icon">💵</span>
+                            <div class="metric-label">RM50-100</div>
+                            <div class="metric-desc">For 45-60 minute session</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <span class="metric-icon">🎁</span>
+                            <div class="metric-label">Gift Cards</div>
+                            <div class="metric-desc">Grab, Shopee vouchers popular</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <span class="metric-icon">🎓</span>
+                            <div class="metric-label">Students</div>
+                            <div class="metric-desc">Can offer course credit if allowed</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-box" style="margin-top: 1.5rem;">
+                        <strong>Recruitment Methods:</strong>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                            <li>Campus recruiting (fellow students, different programs)</li>
+                            <li>Social media posts (Facebook groups, Instagram stories)</li>
+                            <li>Existing customers or users (if available)</li>
+                            <li>Online recruitment platforms (UserTesting.com for remote)</li>
+                            <li>Coffee shops, libraries (ask permission first!)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <h3>WHAT: Writing Task Scenarios</h3>
+            <div style="background: var(--light); padding: 2rem; border-radius: 16px; margin: 2rem 0;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                    <div>
+                        <h4 style="color: var(--error);">❌ Bad Scenario</h4>
+                        <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--error); margin-top: 1rem;">
+                            <p style="font-style: italic; color: var(--gray);">"Register for an account"</p>
+                            <p style="margin-top: 1rem; font-size: 0.9rem;"><strong>Why bad?</strong> No context, no motivation, too vague</p>
+                        </div>
+                        <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--error); margin-top: 1rem;">
+                            <p style="font-style: italic; color: var(--gray);">"Click the calendar icon, then select a date"</p>
+                            <p style="margin-top: 1rem; font-size: 0.9rem;"><strong>Why bad?</strong> Step-by-step instructions, tells them how</p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 style="color: var(--success);">✅ Good Scenario</h4>
+                        <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--success); margin-top: 1rem;">
+                            <p style="font-style: italic; color: var(--gray);">"You heard about this app from a friend and want to try it. Create an account so you can start using it."</p>
+                            <p style="margin-top: 1rem; font-size: 0.9rem;"><strong>Why good?</strong> Realistic motivation, clear goal, no UI hints</p>
+                        </div>
+                        <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--success); margin-top: 1rem;">
+                            <p style="font-style: italic; color: var(--gray);">"You need to book a vaccination appointment for next week. Find an available slot at a nearby clinic."</p>
+                            <p style="margin-top: 1rem; font-size: 0.9rem;"><strong>Why good?</strong> Context, natural situation, user figures out how</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Defining Success Criteria</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-icon">✅</span>
+                    <div class="metric-label">Completion Rate</div>
+                    <div class="metric-desc">% of users who finish task successfully</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">⏱️</span>
+                    <div class="metric-label">Time on Task</div>
+                    <div class="metric-desc">Seconds/minutes to complete</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">🚫</span>
+                    <div class="metric-label">Error Rate</div>
+                    <div class="metric-desc">Number of mistakes made</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">😊</span>
+                    <div class="metric-label">Satisfaction</div>
+                    <div class="metric-desc">1-5 rating or SUS score</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">🆘</span>
+                    <div class="metric-label">Help Requests</div>
+                    <div class="metric-desc">Times user asks for assistance</div>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-icon">🗺️</span>
+                    <div class="metric-label">Path Efficiency</div>
+                    <div class="metric-desc">Expected vs. actual steps</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 3: Data Collection Methods -->
+        <section id="methods">
+            <h2>🔍 Part 3: Data Collection Methods</h2>
+            
+            <h3>Think-Aloud Protocol</h3>
+            <p style="margin-bottom: 1.5rem;">The most powerful method for understanding users' mental models and discovering confusion.</p>
+            
+            <div class="protocol-template">
+                <div class="protocol-section">
+                    <strong style="color: var(--primary); font-size: 1.2rem;">How It Works:</strong>
+                    <p style="margin: 1rem 0;">Users verbalize their thoughts while using the system:</p>
+                    <ul style="line-height: 2; margin-left: 1.5rem;">
+                        <li>💭 "I'm looking for the search button..."</li>
+                        <li>🤔 "I expected this to open a new page..."</li>
+                        <li>😕 "I'm not sure what 'sync' means here..."</li>
+                        <li>😊 "Oh, that was easier than I thought!"</li>
+                    </ul>
+                    <p style="margin-top: 1rem;"><strong>Reveals:</strong> Mental models, expectations, confusion points, decision-making process</p>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>💡 Facilitator Prompts When Silent:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>"What are you thinking?"</li>
+                    <li>"What are you looking for?"</li>
+                    <li>"Tell me what you see here"</li>
+                    <li>"Keep talking - what's going through your mind?"</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Think-Aloud Challenges:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>Feels unnatural (practice with warm-up task first)</li>
+                    <li>Can slow down task performance</li>
+                    <li>Some users more verbal than others</li>
+                    <li>Malaysian cultural context: May be uncomfortable "thinking out loud"</li>
+                    <li>Remind participants gently if they go silent</li>
+                </ul>
+            </div>
+
+            <h3>Observation & Recording</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>What It Captures</th>
+                        <th>Pros</th>
+                        <th>Cons</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Video Recording</strong></td>
+                        <td>Participant, screen, expressions</td>
+                        <td>Review later, catch details, share with team</td>
+                        <td>Requires consent, storage space</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Screen Recording</strong></td>
+                        <td>Clicks, navigation, interactions</td>
+                        <td>Exact paths, precise timing</td>
+                        <td>Doesn't capture body language</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Note-Taking</strong></td>
+                        <td>Key observations, quotes</td>
+                        <td>Flexible, no tech needed, selective</td>
+                        <td>Can't capture everything, may miss details</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Audio Recording</strong></td>
+                        <td>Think-aloud, conversation</td>
+                        <td>Captures all speech, good for quotes</td>
+                        <td>No visual information</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>What to Observe</h3>
+            <div class="do-dont-grid">
+                <div class="do-box">
+                    <h4>🟢 Confusion Indicators</h4>
+                    <ul>
+                        <li>Pauses longer than 5 seconds</li>
+                        <li>Re-reads same text multiple times</li>
+                        <li>Hovers cursor without clicking</li>
+                        <li>Clicks back button repeatedly</li>
+                        <li>Says "I don't know where..."</li>
+                        <li>Sighs, frowns, frustrated expression</li>
+                        <li>Looks around screen randomly</li>
+                    </ul>
+                </div>
+                
+                <div class="do-box" style="border-color: var(--success);">
+                    <h4>🟢 Success Indicators</h4>
+                    <ul>
+                        <li>Completes task quickly</li>
+                        <li>Smiles or positive expression</li>
+                        <li>Says "That was easy"</li>
+                        <li>Flows smoothly through steps</li>
+                        <li>No backtracking needed</li>
+                        <li>Minimal hesitation</li>
+                        <li>Confident body language</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Post-Test Questionnaires</h3>
+            <div class="protocol-template">
+                <div class="protocol-section">
+                    <strong style="color: var(--primary); font-size: 1.2rem;">System Usability Scale (SUS)</strong>
+                    <p style="margin: 1rem 0;">Industry-standard 10-question survey, scores 0-100:</p>
+                    <ol style="line-height: 2; margin-left: 1.5rem;">
+                        <li>I think I would like to use this system frequently</li>
+                        <li>I found the system unnecessarily complex</li>
+                        <li>I thought the system was easy to use</li>
+                        <li>I think I would need support to use this system</li>
+                        <li>I found the various functions well integrated</li>
+                        <li>I thought there was too much inconsistency</li>
+                        <li>Most people would learn this system quickly</li>
+                        <li>I found the system very cumbersome to use</li>
+                        <li>I felt very confident using the system</li>
+                        <li>I needed to learn a lot before I could use this</li>
+                    </ol>
+                    <p style="margin-top: 1rem;"><strong>Scale:</strong> 1 (Strongly Disagree) to 5 (Strongly Agree)</p>
+                    <p><strong>Good score:</strong> Above 68 is above average</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Simulator -->
+        <section id="simulator">
+            <h2>🎮 Part 4: Interactive Test Simulator</h2>
+            <p style="margin-bottom: 2rem;">Practice your facilitation skills! Choose the best response in each scenario.</p>
+
+            <div class="test-simulator">
+                <h3 style="color: var(--primary); margin-bottom: 2rem;">SCENARIO: Testing a Food Delivery App</h3>
+                
+                <div class="scenario-moment">
+                    <div class="moment-title">Moment 1: Participant clicks wrong button, looks confused</div>
+                    <p style="margin-bottom: 1rem; opacity: 0.9;">What do you say?</p>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'wrong')">
+                        <span class="choice-icon">❌</span>
+                        <span>"That's not the right button"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'correct')">
+                        <span class="choice-icon">✅</span>
+                        <span>"What are you trying to do?"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'wrong')">
+                        <span class="choice-icon">❌</span>
+                        <span>"Click the blue button instead"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'correct')">
+                        <span class="choice-icon">✅</span>
+                        <span>Stay silent, observe</span>
+                    </div>
+                </div>
+
+                <div class="scenario-moment">
+                    <div class="moment-title">Moment 2: Participant goes silent for 30 seconds</div>
+                    <p style="margin-bottom: 1rem; opacity: 0.9;">What do you say?</p>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'correct')">
+                        <span class="choice-icon">✅</span>
+                        <span>"What are you thinking?"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'wrong')">
+                        <span class="choice-icon">❌</span>
+                        <span>"Are you stuck?"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'wrong')">
+                        <span class="choice-icon">❌</span>
+                        <span>"Let me help you"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'partial')">
+                        <span class="choice-icon">⚠️</span>
+                        <span>Wait silently (sometimes okay, but remind them to think aloud)</span>
+                    </div>
+                </div>
+
+                <div class="scenario-moment">
+                    <div class="moment-title">Moment 3: Participant says "I don't think I can do this"</div>
+                    <p style="margin-bottom: 1rem; opacity: 0.9;">What do you say?</p>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'correct')">
+                        <span class="choice-icon">✅</span>
+                        <span>"It's okay to move to the next task"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'wrong')">
+                        <span class="choice-icon">❌</span>
+                        <span>"Try clicking here"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'correct')">
+                        <span class="choice-icon">✅</span>
+                        <span>"Tell me more - why not?"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'wrong')">
+                        <span class="choice-icon">❌</span>
+                        <span>"You need to figure it out"</span>
+                    </div>
+                </div>
+
+                <div class="scenario-moment">
+                    <div class="moment-title">Moment 4: Participant criticizes design harshly</div>
+                    <p style="margin-bottom: 1rem; opacity: 0.9;">What do you say?</p>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'wrong')">
+                        <span class="choice-icon">❌</span>
+                        <span>Defend the design</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'correct')">
+                        <span class="choice-icon">✅</span>
+                        <span>"Tell me more about that"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'correct')">
+                        <span class="choice-icon">✅</span>
+                        <span>"What would you change?"</span>
+                    </div>
+                    
+                    <div class="choice-option" onclick="selectChoice(this, 'wrong')">
+                        <span class="choice-icon">❌</span>
+                        <span>Look upset or offended</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tip-box" style="margin-top: 2rem;">
+                <strong>💡 Facilitation Best Practices:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li><strong>Stay neutral:</strong> Poker face - don't show disappointment or excitement</li>
+                    <li><strong>Don't lead:</strong> Open-ended questions only, no hints</li>
+                    <li><strong>Let them struggle:</strong> Confusion reveals problems (within reason)</li>
+                    <li><strong>Don't defend:</strong> You're testing the design, not yourself</li>
+                    <li><strong>Probe deeper:</strong> "Tell me more", "Why?", "What did you expect?"</li>
+                    <li><strong>Take notes:</strong> Capture exact quotes and observations</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Quiz -->
+        <section id="quiz">
+            <h2>📝 Knowledge Check Quiz</h2>
+            <div style="background: var(--light); border-radius: 20px; padding: 2rem;">
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>1. Why is usability evaluation important?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">Think: Costs, validation, user satisfaction</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>2. How many users do you need to find 85% of usability issues?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">Nielsen's research finding</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>3. What is think-aloud protocol?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">How does it help reveal mental models?</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>4. Name 3 types of data you can collect during usability testing.</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">Qualitative and quantitative</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>5. What's the difference between formative and summative evaluation?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">When and why for each?</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>6. Should you help participants when they're stuck? Why/why not?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">Consider test validity</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>7. What should you include in an informed consent form?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">Ethics and participant rights</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>8. What is the System Usability Scale (SUS)?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">How many questions, what's a good score?</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>9. How long should a typical usability test session last?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">Consider fatigue and task load</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>10. What are signs a participant is confused?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">Behavioral and verbal cues</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary -->
+        <section id="summary">
+            <h2>🎯 Week 9 Summary</h2>
+            <h3>Testing with Real Users</h3>
+            
+            <ul class="checklist">
+                <li>Evaluation validates designs and finds problems before expensive development</li>
+                <li>5-8 users find most usability problems - multiple small tests better than one big test</li>
+                <li>Plan carefully: clear goals, right participants, realistic scenarios</li>
+                <li>Think-aloud protocol reveals mental models and confusion points</li>
+                <li>Observe behavior, not just words - what users do ≠ what they say</li>
+                <li>Stay neutral as facilitator - don't lead, help, or defend</li>
+                <li>Collect both qualitative (observations) and quantitative (metrics) data</li>
+                <li>Malaysian context: Be sensitive to cultural communication styles</li>
+            </ul>
+
+            <h3 style="margin-top: 2rem;">Usability Test Checklist</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 1.5rem;">
+                <div style="background: var(--light); padding: 2rem; border-radius: 16px; border-left: 4px solid var(--primary);">
+                    <h4>📋 Before Test</h4>
+                    <ul class="checklist" style="font-size: 0.9rem; margin-top: 1rem;">
+                        <li>Goals defined</li>
+                        <li>Tasks written</li>
+                        <li>Participants recruited</li>
+                        <li>Protocol prepared</li>
+                        <li>Equipment tested</li>
+                    </ul>
+                </div>
+                
+                <div style="background: var(--light); padding: 2rem; border-radius: 16px; border-left: 4px solid var(--success);">
+                    <h4>✅ During Test</h4>
+                    <ul class="checklist" style="font-size: 0.9rem; margin-top: 1rem;">
+                        <li>Consent obtained</li>
+                        <li>Recording started</li>
+                        <li>Think-aloud explained</li>
+                        <li>Observations noted</li>
+                        <li>Quotes captured</li>
+                    </ul>
+                </div>
+                
+                <div style="background: var(--light); padding: 2rem; border-radius: 16px; border-left: 4px solid var(--secondary);">
+                    <h4>📊 After Test</h4>
+                    <ul class="checklist" style="font-size: 0.9rem; margin-top: 1rem;">
+                        <li>Data organized</li>
+                        <li>Issues identified</li>
+                        <li>Severity rated</li>
+                        <li>Report prepared</li>
+                        <li>Plan iterations</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-top: 2rem;">
+                <strong>🎓 Practical Skill Gained:</strong>
+                <p style="margin-top: 0.5rem;">You can now:</p>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>Plan comprehensive usability tests with clear goals</li>
+                    <li>Recruit appropriate participants and write effective scenarios</li>
+                    <li>Facilitate tests professionally using think-aloud protocol</li>
+                    <li>Observe user behavior systematically</li>
+                    <li>Collect both qualitative and quantitative data</li>
+                    <li>Create complete test documentation</li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>Next week:</strong> Analyzing test data and expert evaluation methods! 📊</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-grid">
+            <div class="footer-section">
+                <h3>📚 Resources</h3>
+                <a href="https://www.nngroup.com/articles/usability-testing-101/" target="_blank">NN/g: Usability Testing 101</a>
+                <a href="https://www.usability.gov/how-to-and-tools/methods/" target="_blank">Usability.gov Methods</a>
+                <a href="https://measuringu.com/sus/" target="_blank">SUS Calculator</a>
+                <a href="https://www.nngroup.com/articles/consent-form/" target="_blank">Consent Form Templates</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>🛠️ Testing Tools</h3>
+                <a href="https://www.usertesting.com/" target="_blank">UserTesting.com (Remote)</a>
+                <a href="https://lookback.io/" target="_blank">Lookback.io</a>
+                <a href="https://www.hotjar.com/" target="_blank">Hotjar (Analytics)</a>
+                <a href="https://maze.co/" target="_blank">Maze (Prototype Testing)</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>📖 Further Reading</h3>
+                <a href="http://sensible.com/dmmt.html" target="_blank">Don't Make Me Think (Steve Krug)</a>
+                <a href="https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/" target="_blank">Why 5 Users Are Enough</a>
+                <a href="https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/" target="_blank">Think-Aloud Guide</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>💬 Contact</h3>
+                <p>CS202 Human-Computer Interaction</p>
+                <p>Week 9: Usability Evaluation Methods</p>
+                <p style="margin-top: 1rem; color: var(--primary);">Test Early, Test Often! 🧪</p>
+            </div>
+        </div>
+        
+        <p style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); color: var(--gray);">
+            © 2024 CS202 HCI Course | From Design to Evaluation—Making It Better!
+        </p>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+            
+            event.target.classList.add('active');
+        }
+
+        // Interactive choice selection
+        function selectChoice(element, type) {
+            // Remove previous selections in this moment
+            const parent = element.parentElement;
+            const siblings = parent.querySelectorAll('.choice-option');
+            siblings.forEach(sib => {
+                sib.classList.remove('correct', 'wrong');
+            });
+            
+            // Mark this choice
+            if (type === 'correct') {
+                element.classList.add('correct');
+            } else if (type === 'wrong') {
+                element.classList.add('wrong');
+            } else if (type === 'partial') {
+                element.style.borderColor = 'var(--accent)';
+                element.style.background = 'rgba(245, 158, 11, 0.1)';
+            }
+        }
+
+        // Smooth scrolling
+        document.querySelectorAll('.nav-pill').forEach(pill => {
+            pill.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Animate on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>

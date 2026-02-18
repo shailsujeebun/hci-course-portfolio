@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 10: Analysis, Expert Evaluation & Future HCI | CS202</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --secondary: #EC4899;
+            --accent: #F59E0B;
+            --success: #10B981;
+            --info: #3B82F6;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --white: #FFFFFF;
+            --gradient-1: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+            --gradient-2: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+            --gradient-3: linear-gradient(135deg, #10B981 0%, #3B82F6 100%);
+            --gradient-future: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        
+        /* Animated star field background */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        
+        .hero {
+            background: var(--gradient-future);
+            padding: 5rem 2rem 4rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            color: white;
+        }
+        
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: var(--light);
+            clip-path: polygon(0 50%, 100% 0, 100% 100%, 0 100%);
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.8s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            font-weight: 400;
+            animation: fadeIn 0.8s ease-out 0.3s both;
+            margin-bottom: 2rem;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .achievement-badges {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+        
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            animation: fadeIn 0.8s ease-out both;
+        }
+        
+        .badge:nth-child(1) { animation-delay: 0.4s; }
+        .badge:nth-child(2) { animation-delay: 0.5s; }
+        .badge:nth-child(3) { animation-delay: 0.6s; }
+        .badge:nth-child(4) { animation-delay: 0.7s; }
+        
+        .nav-container {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 3px solid var(--primary);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-pills {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 1rem 2rem;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .nav-pill {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            background: white;
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(139, 92, 246, 0.2);
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+        
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 6vw;
+        }
+        
+        section {
+            background: white;
+            margin: 2rem auto;
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 15px rgba(0, 0, 0, 0.03);
+            animation: fadeInUp 0.6s ease-out both;
+            border: 1px solid rgba(139, 92, 246, 0.1);
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+        
+        h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 2.5rem 0 1.5rem;
+        }
+        
+        h4 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin: 1.5rem 0 1rem;
+        }
+        
+        .info-box, .tip-box, .warning-box {
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin: 2rem 0;
+            border-left: 5px solid;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+            border-left-color: var(--info);
+        }
+        
+        .tip-box {
+            background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+            border-left-color: var(--success);
+        }
+        
+        .warning-box {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border-left-color: var(--accent);
+        }
+        
+        .matrix {
+            background: var(--light);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid var(--primary);
+        }
+        
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+            min-height: 400px;
+        }
+        
+        .quadrant {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .q1 { border-color: #EF4444; background: linear-gradient(135deg, #FEE2E2 0%, #FEF2F2 100%); }
+        .q2 { border-color: #F59E0B; background: linear-gradient(135deg, #FEF3C7 0%, #FFFBEB 100%); }
+        .q3 { border-color: #6B7280; background: linear-gradient(135deg, #F3F4F6 0%, #F9FAFB 100%); }
+        .q4 { border-color: #3B82F6; background: linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 100%); }
+        
+        .future-tech {
+            background: var(--gradient-future);
+            color: white;
+            border-radius: 24px;
+            padding: 3rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .future-tech::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.5;
+        }
+        
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+            position: relative;
+        }
+        
+        .tech-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .tech-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .tech-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .tech-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .heuristic-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .heuristic-item {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .heuristic-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+        }
+        
+        .heuristic-number {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 700;
+            margin-right: 1rem;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 2rem 0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .comparison-table th {
+            background: var(--dark);
+            color: white;
+            padding: 1.25rem;
+            font-weight: 700;
+            text-align: left;
+        }
+        
+        .comparison-table td {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--light);
+            background: white;
+        }
+        
+        .comparison-table tr:hover td {
+            background: rgba(139, 92, 246, 0.05);
+        }
+        
+        .process-flow {
+            background: var(--light);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .process-step {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid;
+            position: relative;
+            padding-left: 4rem;
+        }
+        
+        .process-step.understand { border-left-color: #3B82F6; }
+        .process-step.design { border-left-color: #8B5CF6; }
+        .process-step.evaluate { border-left-color: #10B981; }
+        .process-step.iterate { border-left-color: #F59E0B; }
+        
+        .step-icon {
+            position: absolute;
+            left: 1rem;
+            top: 1.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 1rem;
+            margin: 0.75rem 0;
+            background: var(--light);
+            border-radius: 12px;
+            border-left: 4px solid var(--success);
+            position: relative;
+            padding-left: 3rem;
+        }
+        
+        .checklist li::before {
+            content: '✅';
+            position: absolute;
+            left: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .exam-info {
+            background: var(--gradient-2);
+            color: white;
+            border-radius: 24px;
+            padding: 3rem;
+            margin: 2rem 0;
+            box-shadow: 0 12px 24px rgba(139, 92, 246, 0.3);
+        }
+        
+        .exam-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .exam-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .exam-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .celebration {
+            background: var(--gradient-3);
+            color: white;
+            border-radius: 24px;
+            padding: 4rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .celebration h2 {
+            color: white;
+            -webkit-text-fill-color: white;
+            font-size: 3rem;
+        }
+        
+        .btn {
+            background: var(--gradient-1);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+        }
+        
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 100%;
+            margin: 0 auto 2rem;
+        }
+        
+        .footer-section h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .footer-section a {
+            color: #9CA3AF;
+            text-decoration: none;
+            display: block;
+            margin: 0.5rem 0;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            section {
+                padding: 2rem 1.5rem;
+            }
+            
+            .matrix-grid {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="starfield"></div>
+    
+    <div class="hero">
+        <a href="../index.html" style="position:absolute;top:20px;left:24px;color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.9rem;font-weight:500;z-index:2;transition:color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.8)'">← Course Home</a>
+        <div class="hero-badge">WEEK 10 - FINAL</div>
+        <h1>🚀 Analysis, Expert Evaluation & Future</h1>
+        <p class="subtitle">Course Completion & HCI Mastery | CS202</p>
+        <div class="achievement-badges">
+            <div class="badge">📊 Analysis</div>
+            <div class="badge">🔍 Expert Methods</div>
+            <div class="badge">🤖 Future Trends</div>
+            <div class="badge">🎓 Course Complete</div>
+        </div>
+    </div>
+
+    <nav class="nav-container">
+        <div class="nav-pills">
+            <a href="#analysis" class="nav-pill">📊 Data Analysis</a>
+            <a href="#heuristic" class="nav-pill">🔍 Heuristics</a>
+            <a href="#future" class="nav-pill">🚀 Future HCI</a>
+            <a href="#celebration" class="nav-pill">🎉 Celebration</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Introduction -->
+        <section id="intro">
+            <h2>📚 Final Week Overview</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 2rem;">This final week covers <span style="background: linear-gradient(120deg, rgba(139, 92, 246, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600;">analyzing usability test data</span>, expert inspection methods, and exploring the exciting future of HCI. You'll complete the evaluation cycle and prepare for your final examination.</p>
+            
+            <div class="process-flow">
+                <h3 style="text-align: center; margin-bottom: 2rem;">Complete HCI Process</h3>
+                
+                <div class="process-step understand">
+                    <span class="step-icon">🔍</span>
+                    <strong style="font-size: 1.2rem; display: block; margin-bottom: 0.5rem;">1. UNDERSTAND</strong>
+                    <p>User research, requirements, personas, task analysis</p>
+                </div>
+                
+                <div class="process-step design">
+                    <span class="step-icon">🎨</span>
+                    <strong style="font-size: 1.2rem; display: block; margin-bottom: 0.5rem;">2. DESIGN</strong>
+                    <p>Conceptual design, interaction design, prototypes, visual design</p>
+                </div>
+                
+                <div class="process-step evaluate">
+                    <span class="step-icon">🧪</span>
+                    <strong style="font-size: 1.2rem; display: block; margin-bottom: 0.5rem;">3. EVALUATE</strong>
+                    <p>Usability testing, heuristic evaluation, data analysis, prioritization</p>
+                </div>
+                
+                <div class="process-step iterate">
+                    <span class="step-icon">🔄</span>
+                    <strong style="font-size: 1.2rem; display: block; margin-bottom: 0.5rem;">4. ITERATE</strong>
+                    <p>Fix issues, test again, continuous improvement → The cycle never ends!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 1: Data Analysis -->
+        <section id="analysis">
+            <h2>📊 Part 1: Data Analysis & Interpretation</h2>
+            
+            <h3>Organizing Your Data</h3>
+            <p style="margin-bottom: 1.5rem;">Raw data from user tests needs structure before you can find patterns and insights.</p>
+            
+            <div class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Data Type</th>
+                        <th>Collection Method</th>
+                        <th>Analysis Approach</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Quantitative</strong></td>
+                        <td>Task completion, time, errors, SUS scores</td>
+                        <td>Calculate averages, percentages, create charts</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qualitative</strong></td>
+                        <td>Think-aloud, observations, quotes, behaviors</td>
+                        <td>Affinity diagrams, pattern recognition, themes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Video/Audio</strong></td>
+                        <td>Screen recordings, participant videos</td>
+                        <td>Transcribe, extract key moments, evidence clips</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Severity vs. Frequency Matrix</h3>
+            <p style="margin-bottom: 1rem;">Prioritize issues based on both how bad they are (severity) and how often they occur (frequency):</p>
+            
+            <div class="matrix">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <strong style="font-size: 1.2rem;">Issue Prioritization Matrix</strong>
+                    <p style="color: #6B7280; margin-top: 0.5rem;">Plot your usability issues to determine fix priority</p>
+                </div>
+                
+                <div class="matrix-grid">
+                    <div class="quadrant q1">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🔴</div>
+                        <strong style="font-size: 1.5rem; margin-bottom: 0.5rem;">Quadrant 1</strong>
+                        <strong style="color: #EF4444; font-size: 1.2rem;">FIX NOW!</strong>
+                        <p style="margin-top: 1rem; color: #6B7280;">High Severity<br>High Frequency</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Critical issues blocking many users</p>
+                    </div>
+                    
+                    <div class="quadrant q2">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🟡</div>
+                        <strong style="font-size: 1.5rem; margin-bottom: 0.5rem;">Quadrant 2</strong>
+                        <strong style="color: #F59E0B; font-size: 1.2rem;">FIX NEXT</strong>
+                        <p style="margin-top: 1rem; color: #6B7280;">High Severity<br>Low Frequency</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Serious but affects fewer users</p>
+                    </div>
+                    
+                    <div class="quadrant q3">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">⚪</div>
+                        <strong style="font-size: 1.5rem; margin-bottom: 0.5rem;">Quadrant 3</strong>
+                        <strong style="color: #6B7280; font-size: 1.2rem;">MONITOR</strong>
+                        <p style="margin-top: 1rem; color: #6B7280;">Low Severity<br>Low Frequency</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Minor cosmetic issues</p>
+                    </div>
+                    
+                    <div class="quadrant q4">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🔵</div>
+                        <strong style="font-size: 1.5rem; margin-bottom: 0.5rem;">Quadrant 4</strong>
+                        <strong style="color: #3B82F6; font-size: 1.2rem;">FIX SOON</strong>
+                        <p style="margin-top: 1rem; color: #6B7280;">Low Severity<br>High Frequency</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Minor but annoying to many</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>💡 Analysis Best Practices:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>Look for patterns across participants (3+ users = significant)</li>
+                    <li>Use exact quotes as evidence ("I can't find the submit button")</li>
+                    <li>Identify root causes, not just symptoms</li>
+                    <li>Create visual charts for quantitative data</li>
+                    <li>Link findings to business impact (revenue, support costs)</li>
+                    <li>Provide specific, actionable recommendations</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Analysis Pitfalls to Avoid:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>Cherry-picking data that supports your preferences</li>
+                    <li>Ignoring issues because sample size is small</li>
+                    <li>Rating everything as "critical" (loses meaning)</li>
+                    <li>Focusing on what users say vs. what they do</li>
+                    <li>Not documenting your analysis process</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 2: Heuristic Evaluation -->
+        <section id="heuristic">
+            <h2>🔍 Part 2: Heuristic Evaluation</h2>
+            
+            <h3>What is Heuristic Evaluation?</h3>
+            <p style="margin-bottom: 2rem;">Expert inspection method where evaluators judge an interface against established usability principles (heuristics). <strong>Complements user testing</strong> by finding different types of issues.</p>
+
+            <div class="info-box">
+                <strong>Key Benefits:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>✅ <strong>Fast:</strong> Can evaluate in hours, not days</li>
+                    <li>✅ <strong>Inexpensive:</strong> No participant recruitment needed</li>
+                    <li>✅ <strong>Early application:</strong> Can use on sketches/wireframes</li>
+                    <li>✅ <strong>Different issues:</strong> Finds consistency problems, missing features</li>
+                    <li>✅ <strong>Multiple evaluators:</strong> 3-5 experts find more issues than 1</li>
+                </ul>
+            </div>
+
+            <h3>Nielsen's 10 Usability Heuristics</h3>
+            <div class="heuristic-list">
+                <div class="heuristic-item">
+                    <span class="heuristic-number">1</span>
+                    <strong>Visibility of System Status</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Keep users informed about what's happening through appropriate feedback</p>
+                </div>
+                
+                <div class="heuristic-item">
+                    <span class="heuristic-number">2</span>
+                    <strong>Match System & Real World</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Speak users' language, use familiar concepts and real-world conventions</p>
+                </div>
+                
+                <div class="heuristic-item">
+                    <span class="heuristic-number">3</span>
+                    <strong>User Control & Freedom</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Users often make mistakes. Provide undo and redo</p>
+                </div>
+                
+                <div class="heuristic-item">
+                    <span class="heuristic-number">4</span>
+                    <strong>Consistency & Standards</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Follow platform conventions. Same words/actions mean same things</p>
+                </div>
+                
+                <div class="heuristic-item">
+                    <span class="heuristic-number">5</span>
+                    <strong>Error Prevention</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Better than good error messages is preventing errors in first place</p>
+                </div>
+                
+                <div class="heuristic-item">
+                    <span class="heuristic-number">6</span>
+                    <strong>Recognition vs. Recall</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Make objects, actions, options visible. Don't make users remember</p>
+                </div>
+                
+                <div class="heuristic-item">
+                    <span class="heuristic-number">7</span>
+                    <strong>Flexibility & Efficiency</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Shortcuts for experts, while keeping interface usable for novices</p>
+                </div>
+                
+                <div class="heuristic-item">
+                    <span class="heuristic-number">8</span>
+                    <strong>Aesthetic & Minimalist Design</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Don't include irrelevant or rarely needed information</p>
+                </div>
+                
+                <div class="heuristic-item">
+                    <span class="heuristic-number">9</span>
+                    <strong>Help Recognize, Diagnose, Recover</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Error messages in plain language, indicate problem, suggest solution</p>
+                </div>
+                
+                <div class="heuristic-item">
+                    <span class="heuristic-number">10</span>
+                    <strong>Help & Documentation</strong>
+                    <p style="margin-top: 0.5rem; color: #6B7280; font-size: 0.9rem;">Even if system is usable without, provide help that's easy to search</p>
+                </div>
+            </div>
+
+            <h3>Severity Rating Scale</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Rating</th>
+                        <th>Label</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>0</strong></td>
+                        <td>Not a problem</td>
+                        <td>This is not a usability issue</td>
+                        <td>No action needed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1</strong></td>
+                        <td>Cosmetic</td>
+                        <td>Doesn't affect usability, just appearance</td>
+                        <td>Fix if time allows</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2</strong></td>
+                        <td>Minor</td>
+                        <td>Small usability problem, low priority</td>
+                        <td>Fix eventually</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3</strong></td>
+                        <td>Major</td>
+                        <td>Significant problem, important to fix</td>
+                        <td>High priority fix</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4</strong></td>
+                        <td>Catastrophic</td>
+                        <td>Critical failure, prevents task completion</td>
+                        <td>Must fix before release</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="tip-box">
+                <strong>💡 Conducting Heuristic Evaluation:</strong>
+                <ol style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li><strong>Recruit 3-5 evaluators</strong> (more find more issues)</li>
+                    <li><strong>Each works independently first</strong> (avoid groupthink)</li>
+                    <li><strong>Go through interface multiple times</strong></li>
+                    <li><strong>Check against each heuristic</strong> systematically</li>
+                    <li><strong>Note all violations</strong> with screenshots/examples</li>
+                    <li><strong>Rate severity</strong> (0-4 scale)</li>
+                    <li><strong>Debrief together</strong> and compile findings</li>
+                    <li><strong>Prioritize</strong> based on aggregate severity</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Part 3: Future of HCI -->
+        <section id="future">
+            <h2>🚀 Part 3: Current Trends & Future of HCI</h2>
+            
+            <div class="future-tech">
+                <h3 style="color: white; margin-bottom: 2rem; text-align: center;">Emerging Technologies Shaping HCI</h3>
+                
+                <div class="tech-grid">
+                    <div class="tech-card">
+                        <span class="tech-icon">🤖</span>
+                        <div class="tech-name">Artificial Intelligence</div>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.9;">Personalized interfaces, predictive UX, intelligent assistants (ChatGPT, Copilot)</p>
+                        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;"><strong>Challenge:</strong> Bias, privacy, trust</p>
+                    </div>
+                    
+                    <div class="tech-card">
+                        <span class="tech-icon">🎤</span>
+                        <div class="tech-name">Voice Interfaces</div>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.9;">Siri, Alexa, Google Assistant, conversational UX, hands-free control</p>
+                        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;"><strong>Challenge:</strong> Accents, Manglish, multilingual</p>
+                    </div>
+                    
+                    <div class="tech-card">
+                        <span class="tech-icon">🥽</span>
+                        <div class="tech-name">VR/AR/MR</div>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.9;">Immersive experiences, spatial computing, Apple Vision Pro, training simulations</p>
+                        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;"><strong>Challenge:</strong> Motion sickness, cost</p>
+                    </div>
+                    
+                    <div class="tech-card">
+                        <span class="tech-icon">🧠</span>
+                        <div class="tech-name">Brain-Computer Interfaces</div>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.9;">Direct brain-to-computer communication, Neuralink, thought control</p>
+                        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;"><strong>Challenge:</strong> Ethics, privacy, accessibility</p>
+                    </div>
+                    
+                    <div class="tech-card">
+                        <span class="tech-icon">🫱</span>
+                        <div class="tech-name">Gesture Control</div>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.9;">Touchless interfaces, hand tracking, sign language recognition</p>
+                        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;"><strong>Challenge:</strong> Precision, fatigue</p>
+                    </div>
+                    
+                    <div class="tech-card">
+                        <span class="tech-icon">🏠</span>
+                        <div class="tech-name">Internet of Things</div>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.9;">Smart homes, wearables, connected appliances, ambient computing</p>
+                        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;"><strong>Challenge:</strong> Complexity, security</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Malaysian HCI Context & Future</h3>
+            <div class="info-box">
+                <strong>Current State & Developments:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>🏛️ <strong>Digital Government:</strong> MySejahtera, MyEG, digital services expanding</li>
+                    <li>💳 <strong>E-wallet Adoption:</strong> Touch 'n Go, GrabPay, Boost widespread</li>
+                    <li>📱 <strong>Mobile-First:</strong> 62% mobile-only users driving design decisions</li>
+                    <li>🌐 <strong>Multilingual Need:</strong> BM, English, Chinese, Tamil interfaces critical</li>
+                    <li>📶 <strong>Digital Divide:</strong> Urban vs. rural connectivity gaps</li>
+                    <li>🚀 <strong>Local Innovation:</strong> Grab, Touch 'n Go evolving for Malaysian needs</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Ethical Considerations in Future HCI:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li><strong>Privacy:</strong> Data collection, surveillance, user consent</li>
+                    <li><strong>Bias:</strong> AI algorithms reflecting societal biases</li>
+                    <li><strong>Accessibility:</strong> Not everyone can afford new tech</li>
+                    <li><strong>Digital Wellness:</strong> Screen time, addiction, mental health</li>
+                    <li><strong>Dark Patterns:</strong> Manipulative design practices</li>
+                    <li><strong>Sustainability:</strong> Environmental impact of technology</li>
+                </ul>
+            </div>
+        </section>
+        <!-- Celebration -->
+        <section id="celebration" class="celebration">
+            <h2>🎉 Congratulations! Course Complete!</h2>
+            <p style="font-size: 1.3rem; margin: 2rem 0; opacity: 0.95;">You've mastered the complete HCI process from research to evaluation!</p>
+            
+            <div style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: 20px; padding: 2rem; margin: 2rem auto; max-width: 800px;">
+                <h3 style="color: white; margin-bottom: 1.5rem;">What You've Achieved:</h3>
+                <ul style="line-height: 2.5; text-align: left; margin-left: 2rem; font-size: 1.1rem;">
+                    <li>✅ Conduct comprehensive user research</li>
+                    <li>✅ Design intuitive, usable interfaces</li>
+                    <li>✅ Create prototypes from low to high fidelity</li>
+                    <li>✅ Evaluate designs through multiple methods</li>
+                    <li>✅ Apply HCI principles to real-world problems</li>
+                    <li>✅ Understand emerging technologies</li>
+                    <li>✅ Design for Malaysian context</li>
+                </ul>
+            </div>
+
+            <div style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border-radius: 20px; padding: 2rem; margin: 3rem auto; max-width: 900px; border: 2px solid rgba(255, 255, 255, 0.3);">
+                <h3 style="color: white; margin-bottom: 1.5rem; font-size: 1.8rem;">Final Words 💭</h3>
+                <p style="font-size: 1.1rem; line-height: 2; opacity: 0.95;">
+                    HCI is about making technology work for humans, not the other way around. Every interface you design affects real people—makes their lives easier or harder, saves their time or wastes it, brings joy or frustration.
+                </p>
+                <p style="font-size: 1.1rem; line-height: 2; margin-top: 1rem; opacity: 0.95;">
+                    <strong>Design with empathy. Test with humility. Iterate with purpose.</strong>
+                </p>
+                <p style="font-size: 1.1rem; line-height: 2; margin-top: 1rem; opacity: 0.95;">
+                    The Malaysian context matters—multilingual users, varying digital literacy, mobile-first behavior, cultural considerations. <strong>Design for YOUR users, in THEIR context.</strong>
+                </p>
+                <p style="font-size: 1.1rem; line-height: 2; margin-top: 1rem; opacity: 0.95;">
+                    Stay curious. Keep learning. Design responsibly. 🚀
+                </p>
+            </div>
+
+            <div style="margin-top: 3rem;">
+                <p style="font-size: 1.1rem; opacity: 0.9;">You're ready. You've learned the process. You've practiced the skills.</p>
+                <p style="font-size: 1.2rem; margin-top: 1rem; font-weight: 600;">Trust your preparation. You've got this! 💪✨</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-grid">
+            <div class="footer-section">
+                <h3>📚 Continue Learning</h3>
+                <a href="https://www.nngroup.com/" target="_blank">Nielsen Norman Group</a>
+                <a href="https://www.interaction-design.org/" target="_blank">Interaction Design Foundation</a>
+                <a href="https://uxdesign.cc/" target="_blank">UX Collective</a>
+                <a href="https://www.smashingmagazine.com/" target="_blank">Smashing Magazine</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>📖 Recommended Books</h3>
+                <a href="#">Don't Make Me Think - Steve Krug</a>
+                <a href="#">Design of Everyday Things - Don Norman</a>
+                <a href="#">About Face - Alan Cooper</a>
+                <a href="#">Rocket Surgery Made Easy - Steve Krug</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>🎓 Career Paths</h3>
+                <a href="#">UX Researcher</a>
+                <a href="#">UX/UI Designer</a>
+                <a href="#">Interaction Designer</a>
+                <a href="#">Usability Analyst</a>
+                <a href="#">Product Manager</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>💬 Course Complete</h3>
+                <p>CS202 Human-Computer Interaction</p>
+                <p>Week 10: Analysis & Future of HCI</p>
+                <p style="margin-top: 1rem; color: var(--primary); font-weight: 600;">Thank you for an incredible semester! 🎉</p>
+            </div>
+        </div>
+        
+        <p style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); color: #9CA3AF;">
+            © 2024 CS202 HCI Course | From Introduction to Mastery—Go Design Amazing Experiences! 🚀
+        </p>
+    </div>
+
+    <script>
+        // Create starfield effect
+        function createStars() {
+            const starfield = document.getElementById('starfield');
+            const numStars = 100;
+            
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starfield.appendChild(star);
+            }
+        }
+        
+        createStars();
+
+        // Smooth scrolling
+        document.querySelectorAll('.nav-pill').forEach(pill => {
+            pill.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Animate on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>

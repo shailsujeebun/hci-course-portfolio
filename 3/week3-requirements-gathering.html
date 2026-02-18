@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 3: Requirements Gathering & Understanding Users | CS202</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#059669;--primary-light:#34d399;--secondary:#ec4899;--bg:#f8fafc;--surface:#ffffff;--text:#1e293b;--text-light:#64748b;--border:#e2e8f0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;line-height:1.6;color:var(--text)}
+.container{width:100%;margin:0 auto;background:var(--surface);overflow:hidden}
+header{background:linear-gradient(135deg,#059669 0%,#10b981 50%,#34d399 100%);color:#fff;padding:60px 6vw;text-align:center;position:relative;overflow:hidden}
+header::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 60%);animation:shimmer 8s ease-in-out infinite}
+@keyframes shimmer{0%,100%{transform:translate(-30%,-30%)}50%{transform:translate(30%,30%)}}
+header h1{font-size:clamp(2rem,4vw,2.8rem);margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,.2);font-weight:900;letter-spacing:-0.03em;position:relative;z-index:1}
+header p{position:relative;z-index:1}
+.back-link{position:absolute;top:20px;left:24px;color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.9rem;font-weight:500;z-index:2}
+.back-link:hover{color:#fff}
+nav{background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:20px;position:sticky;top:0;z-index:100}
+nav ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:15px}
+nav a{color:var(--text-light);text-decoration:none;padding:10px 20px;background:transparent;border-radius:100px;transition:.3s;font-weight:600}
+nav a:hover{background:var(--primary);color:#fff;transform:translateY(-2px)}
+.content{padding:48px 6vw}
+section{margin-bottom:50px;scroll-margin-top:80px}
+h2{font-size:2em;color:var(--primary);margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--border);font-weight:800}
+h3{font-size:1.5em;color:#0d9488;margin:25px 0 15px}
+h4{font-size:1.2em;color:var(--primary);margin:20px 0 10px}
+.info-box,.tip-box,.warning-box,.method-box{padding:20px;border-radius:12px;margin:20px 0;border-left:5px solid}
+.info-box{background:#eff6ff;border-color:#3b82f6}
+.tip-box{background:#f0fdf4;border-color:#22c55e}
+.warning-box{background:#fffbeb;border-color:#f59e0b}
+.method-box{background:#fdf4ff;border-color:#a855f7}
+.research-method-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin:20px 0}
+.method-card{padding:25px;border-radius:12px;background:var(--surface);box-shadow:0 4px 12px rgba(0,0,0,.1);transition:.3s;cursor:pointer;border-left:5px solid}
+.method-card:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.method-card.interviews{border-color:#3b82f6}
+.method-card.surveys{border-color:var(--primary-light)}
+.method-card.observation{border-color:var(--secondary)}
+.method-card.focus{border-color:#f59e0b}
+.method-title{font-size:1.3em;font-weight:700;margin-bottom:10px;color:var(--primary)}
+.method-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0;font-size:.9em}
+.stat{text-align:center;padding:8px;background:var(--bg);border-radius:8px}
+.stat-label{color:var(--text-light);font-size:.85em}
+.stat-value{font-weight:700;color:var(--primary)}
+.interactive-demo{background:linear-gradient(135deg,#059669 0%,#34d399 100%);border-radius:16px;padding:30px;margin:30px 0;color:#fff}
+.demo-area{background:var(--surface);border-radius:12px;padding:30px;margin-top:20px;color:var(--text)}
+.question-builder{background:var(--bg);padding:20px;border-radius:12px;margin:15px 0}
+.question-example{padding:15px;margin:10px 0;border-radius:12px;border-left:4px solid}
+.good-question{background:#f0fdf4;border-color:#22c55e}
+.bad-question{background:#fef2f2;border-color:#ef4444}
+.question-label{font-weight:700;margin-bottom:8px}
+.persona-template{background:var(--surface);border-radius:12px;padding:25px;margin:20px 0;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.persona-header{display:flex;gap:20px;margin-bottom:20px;align-items:center}
+.persona-photo{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#059669 0%,#34d399 100%);display:flex;align-items:center;justify-content:center;font-size:3em;color:#fff}
+.persona-info{flex:1}
+.persona-name{font-size:1.8em;font-weight:700;color:var(--primary);margin-bottom:5px}
+.persona-tagline{font-style:italic;color:var(--text-light);margin-bottom:10px}
+.persona-section{margin:20px 0;padding:15px;background:var(--bg);border-radius:12px}
+.persona-section h4{color:#0d9488;margin-bottom:10px}
+.comparison-table{width:100%;border-collapse:collapse;margin:20px 0;background:var(--surface);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.comparison-table th{background:linear-gradient(135deg,#059669 0%,#34d399 100%);color:#fff;padding:15px;text-align:left}
+.comparison-table td{padding:15px;border-bottom:1px solid var(--border)}
+.comparison-table tr:hover{background:var(--bg)}
+.template-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin:20px 0}
+.template-card{background:var(--surface);padding:20px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.1);transition:.3s}
+.template-card:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.template-icon{font-size:3em;text-align:center;margin-bottom:15px}
+.template-title{font-size:1.2em;font-weight:700;color:var(--primary);margin-bottom:10px;text-align:center}
+.download-btn{display:block;background:linear-gradient(135deg,#059669 0%,#34d399 100%);color:#fff;padding:12px;border:none;border-radius:12px;cursor:pointer;font-weight:600;text-align:center;margin-top:15px;transition:.3s;text-decoration:none}
+.download-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.activity-box{background:linear-gradient(135deg,#ffecd2 0%,#fcb69f 100%);border-radius:16px;padding:30px;margin:30px 0}
+.checklist{background:var(--surface);padding:20px;border-radius:12px;margin:15px 0}
+.checklist-item{padding:12px;margin:8px 0;background:var(--bg);border-radius:8px;display:flex;align-items:center;gap:10px}
+.checklist-item input[type="checkbox"]{width:20px;height:20px;cursor:pointer}
+.quiz-container{background:var(--bg);border-radius:16px;padding:30px;margin:30px 0}
+.quiz-question{margin:20px 0;padding:20px;background:var(--surface);border-radius:12px}
+.quiz-option{padding:12px;margin:10px 0;background:#eff6ff;border-radius:8px;cursor:pointer;transition:.3s}
+.quiz-option:hover{background:#dbeafe}
+.quiz-option.correct{background:#dcfce7;border:2px solid #22c55e}
+.quiz-option.incorrect{background:#fef2f2;border:2px solid #ef4444}
+.interview-simulator{background:var(--surface);padding:25px;border-radius:12px;margin:20px 0;border:2px solid var(--border)}
+.simulator-controls{display:flex;gap:15px;margin-bottom:20px;flex-wrap:wrap}
+.simulator-btn{padding:10px 20px;border:none;border-radius:12px;cursor:pointer;font-weight:600;transition:.3s;background:var(--primary);color:#fff}
+.simulator-btn:hover{background:#047857}
+.conversation{background:var(--bg);padding:20px;border-radius:12px;min-height:200px;margin:15px 0}
+.message{padding:12px;margin:10px 0;border-radius:12px;max-width:80%}
+.interviewer{background:#eff6ff;margin-left:0}
+.user-response{background:#f0fdf4;margin-left:auto;text-align:right}
+.feedback-panel{background:#fffbeb;padding:15px;border-radius:12px;border-left:4px solid #f59e0b;margin-top:15px}
+@media (max-width:768px){
+header h1{font-size:1.8em}
+.content{padding:20px 4vw}
+.persona-header{flex-direction:column;text-align:center}
+.comparison-table{font-size:.9em}
+.research-method-cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<a href="../index.html" class="back-link">← Course Home</a>
+<h1>🔍 Week 3: Requirements Gathering & Understanding Users</h1>
+<p>CS202 — Learning to Discover What Users Really Need</p>
+</header>
+<nav>
+<ul>
+<li><a href="#why">Why Requirements?</a></li>
+<li><a href="#understanding">Understanding Users</a></li>
+<li><a href="#methods">Research Methods</a></li>
+<li><a href="#personas">Personas</a></li>
+<li><a href="#templates">Templates</a></li>
+<li><a href="#activity">Activity</a></li>
+<li><a href="#quiz">Quiz</a></li>
+</ul>
+</nav>
+<div class="content">
+
+<section id="why">
+<h2>🎯 Part 1: Why Requirements Gathering Matters</h2>
+<p>The most expensive mistake in software development is building the wrong thing. Requirements gathering is how we prevent this costly error.</p>
+
+<div class="info-box">
+<strong>💡 The Cost of Assumptions</strong><br>
+• Building wrong features costs 10-100x more to fix after launch<br>
+• 70% of failed projects cite poor requirements as the reason<br>
+• Users abandon products that don't meet their actual needs<br>
+• Good requirements save time, money, and reputation
+</div>
+
+<h3>Requirements vs. Solutions</h3>
+<div class="method-box">
+<strong>What vs. How</strong><br><br>
+<strong>❌ Solution (How):</strong> "The app needs a red button in the top right"<br>
+<strong>✅ Requirement (What):</strong> "Users need to quickly access emergency help"<br><br>
+<strong>Key Difference:</strong> Requirements describe WHAT users need and WHY. Solutions describe HOW to build it. Focus on requirements first - there may be better solutions than you initially imagine!
+</div>
+
+<h3>User Needs vs. User Wants</h3>
+<div class="comparison-table">
+<table style="width:100%">
+<tr>
+<th>User Says (Want)</th>
+<th>Actual Need</th>
+<th>Why Different?</th>
+</tr>
+<tr>
+<td>"I want a faster horse"</td>
+<td>Need: Faster transportation</td>
+<td>Users think in terms of familiar solutions, not core needs</td>
+</tr>
+<tr>
+<td>"I want more features"</td>
+<td>Need: Accomplish specific task easier</td>
+<td>More features ≠ better. Often need simpler, focused solution</td>
+</tr>
+<tr>
+<td>"I want it to look like Facebook"</td>
+<td>Need: Familiar, learnable interface</td>
+<td>They want familiarity, not necessarily that exact design</td>
+</tr>
+</table>
+</div>
+
+<div class="tip-box">
+<strong>✨ Key Insight: Observe What Users DO, Not Just What They SAY</strong><br>
+People are notoriously bad at predicting their own behavior. Watch actual usage, not just stated preferences. This is why observation and contextual inquiry are so powerful.
+</div>
+
+<h3>Stakeholders in HCI Projects</h3>
+<div class="info-box">
+<strong>👥 Who Should You Talk To?</strong><br>
+• <strong>Primary Users:</strong> Main people using the system daily<br>
+• <strong>Secondary Users:</strong> Occasional users or those who use specific features<br>
+• <strong>Tertiary Users:</strong> Affected by the system but don't use it directly<br>
+• <strong>Clients/Sponsors:</strong> Those paying for/commissioning the system<br>
+• <strong>Domain Experts:</strong> People with specialized knowledge about the area<br>
+• <strong>Technical Team:</strong> Developers who need to understand constraints
+</div>
+
+<div class="warning-box">
+<strong>⚠️ Common Mistakes:</strong><br>
+• Only interviewing tech-savvy users (sampling bias)<br>
+• Talking to stakeholders but not actual end users<br>
+• Assuming you are the user (designer bias)<br>
+• Stopping at 1-2 interviews (insufficient data)<br>
+• Skipping ethics and informed consent
+</div>
+
+<h3>🇲🇾 Real-World Examples</h3>
+<div class="method-box">
+<strong>✅ SUCCESS: Grab's User Research</strong><br>
+Grab conducted extensive research in Southeast Asia and discovered Malaysian users wanted split payment features for group orders. They built this feature, setting them apart from competitors. Result: Increased usage and customer satisfaction.<br><br>
+
+<strong>✅ SUCCESS: Touch 'n Go eWallet</strong><br>
+Research revealed Malaysian users were confused by having multiple payment apps. Touch 'n Go consolidated services (tolls, parking, payments) into one app based on this finding.<br><br>
+
+<strong>❌ FAILURE: University LMS Without Research</strong><br>
+A university built a complex learning management system based on what administrators wanted, without talking to students. Students found it confusing, stuck to email and WhatsApp instead. Expensive system went unused.
+</div>
+</section>
+
+<section id="understanding">
+<h2>👥 Part 2: Understanding Users</h2>
+
+<h3>User Types and Characteristics</h3>
+<p>Not all users are the same. Identifying different user types helps you design for everyone.</p>
+
+<div class="info-box">
+<strong>📊 User Demographics to Consider:</strong><br>
+• <strong>Age:</strong> Different generations have different tech comfort levels<br>
+• <strong>Tech Literacy:</strong> Novice, intermediate, expert users need different support<br>
+• <strong>Language:</strong> In Malaysia: BM, English, Chinese, Tamil, others<br>
+• <strong>Education Level:</strong> Affects how you explain features<br>
+• <strong>Device Access:</strong> Mobile-only vs desktop vs both<br>
+• <strong>Internet Quality:</strong> Affects what features are feasible<br>
+• <strong>Physical Abilities:</strong> Vision, hearing, motor skills for accessibility
+</div>
+
+<h3>Domain Understanding</h3>
+<p>You must understand the domain (problem area) to design effective solutions.</p>
+
+<div class="tip-box">
+<strong>✨ Questions to Ask About the Domain:</strong><br>
+• What problem are we solving?<br>
+• What industry/sector is this in?<br>
+• What are the key terms and jargon?<br>
+• What are current workflows and processes?<br>
+• What are the biggest pain points?<br>
+• What regulations or constraints exist?<br>
+• How do people currently solve this problem?
+</div>
+
+<h3>🇲🇾 Malaysian Context Considerations</h3>
+<div class="method-box">
+<strong>Critical Factors for Malaysian Users:</strong><br><br>
+
+<strong>1. Multilingual Support</strong><br>
+• Most Malaysians are multilingual (BM, English, plus mother tongue)<br>
+• Code-switching is common (mixing languages in one conversation)<br>
+• Interface should support at least BM and English<br>
+• Consider Chinese and Tamil for specific domains<br><br>
+
+<strong>2. Digital Literacy Levels</strong><br>
+• Urban vs rural divide in tech access and skills<br>
+• Generational differences (youth very tech-savvy, elderly need more support)<br>
+• Don't assume everyone knows how to use smartphones well<br><br>
+
+<strong>3. Mobile-First Behavior</strong><br>
+• 80%+ of Malaysians access internet primarily via mobile<br>
+• Design mobile experience first, desktop second<br>
+• Consider data costs - users avoid data-heavy apps<br>
+• Offline functionality is valuable<br><br>
+
+<strong>4. Cultural Preferences</strong><br>
+• Prefer messaging (WhatsApp) over email or phone calls<br>
+• Value personal relationships and trust<br>
+• Religious considerations (Halal, prayer times, modest imagery)<br>
+• Family-oriented (features supporting group usage)<br><br>
+
+<strong>5. Infrastructure Constraints</strong><br>
+• Internet can be slow or unreliable, especially outside cities<br>
+• Not everyone has unlimited data plans<br>
+• Power outages affect usage patterns<br>
+• Apps must work on budget Android phones (not just iPhones)
+</div>
+</section>
+
+<section id="methods">
+<h2>📊 Part 3: User Research Methods</h2>
+<p>Different research methods serve different purposes. Choose based on your questions, resources, and timeline.</p>
+
+<h3>Research Method Comparison</h3>
+<table class="comparison-table">
+<tr>
+<th>Method</th>
+<th>Depth</th>
+<th>Scale</th>
+<th>Cost</th>
+<th>Time</th>
+<th>Best For</th>
+</tr>
+<tr>
+<td><strong>Interviews</strong></td>
+<td style="color:#4caf50">●●●●● High</td>
+<td style="color:#f44336">●●○○○ Low</td>
+<td style="color:#ff9800">●●●○○ Medium</td>
+<td style="color:#ff9800">●●●○○ Medium</td>
+<td>Understanding WHY, motivations, detailed experiences</td>
+</tr>
+<tr>
+<td><strong>Surveys</strong></td>
+<td style="color:#f44336">●●○○○ Low</td>
+<td style="color:#4caf50">●●●●● High</td>
+<td style="color:#4caf50">●○○○○ Low</td>
+<td style="color:#4caf50">●●○○○ Fast</td>
+<td>Quantifying trends, validating assumptions, large sample</td>
+</tr>
+<tr>
+<td><strong>Observation</strong></td>
+<td style="color:#4caf50">●●●●● High</td>
+<td style="color:#f44336">●○○○○ Low</td>
+<td style="color:#f44336">●●●●○ High</td>
+<td style="color:#f44336">●●●●● Slow</td>
+<td>Real behavior, discovering unspoken needs, context</td>
+</tr>
+<tr>
+<td><strong>Focus Groups</strong></td>
+<td style="color:#ff9800">●●●○○ Medium</td>
+<td style="color:#ff9800">●●●○○ Medium</td>
+<td style="color:#ff9800">●●●○○ Medium</td>
+<td style="color:#ff9800">●●●○○ Medium</td>
+<td>Diverse opinions, brainstorming, group dynamics</td>
+</tr>
+</table>
+
+<div class="info-box">
+<strong>💡 Nielsen's Finding: 5 Users Find 85% of Usability Issues</strong><br>
+For qualitative research (interviews, observation), you typically need 5-7 users per user type to uncover most insights. After that, you get diminishing returns. More users are needed for quantitative research (surveys).
+</div>
+
+<h3>Method 1: Interviews (In-Depth)</h3>
+<div class="research-method-cards">
+<div class="method-card interviews">
+<div class="method-title">🗣️ Interviews</div>
+<p>One-on-one conversations to deeply understand user experiences, motivations, and pain points.</p>
+<div class="method-stats">
+<div class="stat">
+<div class="stat-label">Sample Size</div>
+<div class="stat-value">5-7 users</div>
+</div>
+<div class="stat">
+<div class="stat-label">Duration</div>
+<div class="stat-value">30-60 min</div>
+</div>
+<div class="stat">
+<div class="stat-label">Depth</div>
+<div class="stat-value">Very High</div>
+</div>
+</div>
+</div>
+</div>
+
+<h4>Interview Types</h4>
+<div class="method-box">
+<strong>Structured:</strong> Fixed questions in specific order<br>
+• Pros: Consistent, easy to compare, good for novice interviewers<br>
+• Cons: Less flexibility, may miss important tangents<br>
+• Use when: Need quantifiable comparisons<br><br>
+
+<strong>Semi-Structured:</strong> Key topics/questions but flexible order and follow-ups<br>
+• Pros: Balanced structure and flexibility, natural conversation<br>
+• Cons: Requires skilled interviewer<br>
+• Use when: Want depth while covering specific topics (MOST COMMON in HCI)<br><br>
+
+<strong>Unstructured:</strong> Open-ended conversation on broad topic<br>
+• Pros: Maximum flexibility, discover unexpected insights<br>
+• Cons: Hard to analyze, requires expert interviewer<br>
+• Use when: Exploratory research, very open questions
+</div>
+
+<h4>Writing Great Interview Questions</h4>
+<div class="interactive-demo">
+<h4 style="color:#fff">Interactive Question Evaluator</h4>
+<div class="demo-area">
+<h4>✅ Good Interview Questions</h4>
+<div class="question-example good-question">
+<div class="question-label">✅ "Tell me about the last time you ordered food online"</div>
+<p><strong>Why it's good:</strong> Open-ended, asks for specific example, lets user tell their story</p>
+</div>
+<div class="question-example good-question">
+<div class="question-label">✅ "What frustrates you most about current food delivery apps?"</div>
+<p><strong>Why it's good:</strong> Uncovers pain points, neutral wording, asks for feelings</p>
+</div>
+<div class="question-example good-question">
+<div class="question-label">✅ "Walk me through how you decided which restaurant to order from"</div>
+<p><strong>Why it's good:</strong> Reveals decision process, specific action sequence</p>
+</div>
+
+<h4 style="margin-top:25px">❌ Poor Interview Questions (and How to Fix)</h4>
+<div class="question-example bad-question">
+<div class="question-label">❌ "Do you like using food delivery apps?"</div>
+<p><strong>Problems:</strong> Yes/no question (no depth), too general, not actionable<br>
+<strong>Better:</strong> "Tell me about your experiences using food delivery apps"</p>
+</div>
+<div class="question-example bad-question">
+<div class="question-label">❌ "Don't you think faster delivery would be better?"</div>
+<p><strong>Problems:</strong> Leading question (suggests answer), biased phrasing<br>
+<strong>Better:</strong> "How important is delivery speed to you? Why?"</p>
+</div>
+<div class="question-example bad-question">
+<div class="question-label">❌ "Would you use feature X if we built it?"</div>
+<p><strong>Problems:</strong> Asks about hypothetical, people bad at predicting behavior<br>
+<strong>Better:</strong> "Tell me about times when you've needed [problem X solves]"</p>
+</div>
+</div>
+</div>
+
+<div class="tip-box">
+<strong>✨ The Power of "Why" and Silence</strong><br>
+• Follow up with "Why?" or "Tell me more about that" to get deeper<br>
+• Use silence - don't fill pauses, let users think and elaborate<br>
+• Ask for specific examples: "Tell me about the last time..."<br>
+• Probe emotions: "How did that make you feel?"<br>
+• Record interviews (with permission!) so you can focus on listening, not notes
+</div>
+
+<h3>Method 2: Surveys and Questionnaires</h3>
+<div class="research-method-cards">
+<div class="method-card surveys">
+<div class="method-title">📋 Surveys</div>
+<p>Structured questions distributed to many users to quantify trends and validate hypotheses.</p>
+<div class="method-stats">
+<div class="stat">
+<div class="stat-label">Sample Size</div>
+<div class="stat-value">30-100+</div>
+</div>
+<div class="stat">
+<div class="stat-label">Duration</div>
+<div class="stat-value">5-15 min</div>
+</div>
+<div class="stat">
+<div class="stat-label">Breadth</div>
+<div class="stat-value">Very High</div>
+</div>
+</div>
+</div>
+</div>
+
+<h4>Survey Question Types</h4>
+<div class="question-builder">
+<strong>1. Multiple Choice</strong><br>
+<em>How often do you order food delivery?</em><br>
+○ Daily<br>
+○ 2-3 times per week<br>
+○ Once per week<br>
+○ Less than once per week<br>
+○ Never<br><br>
+
+<strong>2. Likert Scale (Agreement)</strong><br>
+<em>"Food delivery apps are easy to use"</em><br>
+○ Strongly Disagree ○ Disagree ○ Neutral ○ Agree ○ Strongly Agree<br><br>
+
+<strong>3. Rating Scale</strong><br>
+<em>How satisfied are you with food delivery services?</em><br>
+1 (Very Unsatisfied) — 2 — 3 — 4 — 5 (Very Satisfied)<br><br>
+
+<strong>4. Open-Ended</strong><br>
+<em>What would improve your food delivery experience?</em><br>
+[Text box for free response]
+</div>
+
+<div class="warning-box">
+<strong>⚠️ Avoid These Survey Mistakes:</strong><br>
+• <strong>Leading questions:</strong> "How much do you love our amazing app?"<br>
+• <strong>Double-barreled:</strong> "Is the app fast and easy to use?" (Two questions in one!)<br>
+• <strong>Missing neutral option:</strong> Force people to agree/disagree when they may be neutral<br>
+• <strong>Too long:</strong> Over 15 minutes → abandoned surveys<br>
+• <strong>Jargon:</strong> Use simple language everyone understands
+</div>
+
+<h3>Method 3: Observation</h3>
+<div class="research-method-cards">
+<div class="method-card observation">
+<div class="method-title">👁️ Observation</div>
+<p>Watching users in their natural environment to see actual behavior, not just reported behavior.</p>
+<div class="method-stats">
+<div class="stat">
+<div class="stat-label">Sample Size</div>
+<div class="stat-value">3-5 users</div>
+</div>
+<div class="stat">
+<div class="stat-label">Duration</div>
+<div class="stat-value">1-4 hours</div>
+</div>
+<div class="stat">
+<div class="stat-label">Insight</div>
+<div class="stat-value">Very High</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="info-box">
+<strong>💡 Why Observation Matters:</strong><br>
+People often can't articulate what they do or why. Observation reveals:
+<ul style="margin:10px 0 0 25px">
+<li>Workarounds users have created</li>
+<li>Unspoken pain points</li>
+<li>Context and environment factors</li>
+<li>Actual behavior vs stated behavior</li>
+<li>Interruptions and multitasking</li>
+</ul>
+</div>
+
+<h4>Types of Observation</h4>
+<div class="method-box">
+<strong>Naturalistic Observation:</strong> Watch users in their natural setting without interfering<br>
+Example: Observing students using library computer systems<br><br>
+
+<strong>Contextual Inquiry:</strong> Observe while asking questions ("think aloud")<br>
+Example: "What are you looking for now? Why did you click that?"<br><br>
+
+<strong>Participant Observation:</strong> Researcher becomes a user themselves<br>
+Example: Researcher tries being a food delivery driver for a day
+</div>
+
+<h3>Method 4: Focus Groups</h3>
+<div class="research-method-cards">
+<div class="method-card focus">
+<div class="method-title">👥 Focus Groups</div>
+<p>Facilitated group discussion (6-10 people) to gather diverse opinions and generate ideas.</p>
+<div class="method-stats">
+<div class="stat">
+<div class="stat-label">Group Size</div>
+<div class="stat-value">6-10 people</div>
+</div>
+<div class="stat">
+<div class="stat-label">Duration</div>
+<div class="stat-value">60-90 min</div>
+</div>
+<div class="stat">
+<div class="stat-label">Diversity</div>
+<div class="stat-value">High</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="tip-box">
+<strong>✨ When to Use Focus Groups:</strong><br>
+✅ Want to see how different people react to same topic<br>
+✅ Need to generate ideas through group discussion<br>
+✅ Want to understand diverse perspectives<br>
+❌ Don't use for sensitive topics (people won't be honest in group)<br>
+❌ Don't use if you need individual task performance data
+</div>
+</section>
+
+<section id="personas">
+<h2>👤 Part 4: User Personas</h2>
+<p>Personas are fictional but realistic representations of your key user groups, based on research data.</p>
+
+<div class="info-box">
+<strong>💡 Why Use Personas?</strong><br>
+• Makes users feel REAL to the design team<br>
+• Easy to reference during design decisions ("Would Sarah use this?")<br>
+• Prevents designing for yourself<br>
+• Helps team stay aligned on user needs<br>
+• Creates empathy for users
+</div>
+
+<h3>Persona Components</h3>
+<div class="persona-template">
+<div class="persona-header">
+<div class="persona-photo">👤</div>
+<div class="persona-info">
+<div class="persona-name">Example Persona Structure</div>
+<div class="persona-tagline">"A memorable quote that captures their attitude"</div>
+<div><strong>Age:</strong> 25 | <strong>Occupation:</strong> Software Engineer | <strong>Location:</strong> Kuala Lumpur</div>
+</div>
+</div>
+
+<div class="persona-section">
+<h4>📊 Demographics</h4>
+<p>Age, occupation, education, location, family status, income level</p>
+</div>
+
+<div class="persona-section">
+<h4>🎯 Goals & Motivations</h4>
+<p>What are they trying to accomplish? What drives their decisions?</p>
+</div>
+
+<div class="persona-section">
+<h4>😤 Frustrations & Pain Points</h4>
+<p>What problems do they face? What makes their life difficult?</p>
+</div>
+
+<div class="persona-section">
+<h4>💻 Technology Profile</h4>
+<p>Tech savviness (1-10), devices used, preferred platforms, apps they love/hate</p>
+</div>
+
+<div class="persona-section">
+<h4>📱 Context & Environment</h4>
+<p>Where and when do they use technology? What constraints do they have?</p>
+</div>
+</div>
+
+<h3>🇲🇾 Malaysian Persona Examples</h3>
+
+<div class="persona-template">
+<div class="persona-header">
+<div class="persona-photo">🎓</div>
+<div class="persona-info">
+<div class="persona-name">Aisha Rahman</div>
+<div class="persona-tagline">"I live on my phone - everything needs to work on mobile"</div>
+<div><strong>Age:</strong> 20 | <strong>Occupation:</strong> University Student | <strong>Location:</strong> Shah Alam</div>
+</div>
+</div>
+
+<div class="persona-section">
+<h4>🎯 Goals</h4>
+<ul style="margin-left:20px">
+<li>Complete assignments efficiently without technical headaches</li>
+<li>Stay connected with study groups via messaging</li>
+<li>Find affordable food delivery options</li>
+<li>Manage limited budget and data plan</li>
+</ul>
+</div>
+
+<div class="persona-section">
+<h4>😤 Frustrations</h4>
+<ul style="margin-left:20px">
+<li>University LMS only works well on desktop (she only has phone)</li>
+<li>Apps that use too much data</li>
+<li>Interfaces only in English (prefers BM for some tasks)</li>
+<li>No offline mode for reading materials</li>
+</ul>
+</div>
+
+<div class="persona-section">
+<h4>💻 Tech Profile</h4>
+<p><strong>Devices:</strong> Android phone (budget model), shared laptop<br>
+<strong>Apps:</strong> WhatsApp, Instagram, TikTok, Shopee, Grab<br>
+<strong>Tech Savvy:</strong> 7/10 - comfortable with apps but not technical<br>
+<strong>Language Preference:</strong> Code-switches between BM and English</p>
+</div>
+</div>
+
+<div class="persona-template">
+<div class="persona-header">
+<div class="persona-photo">👔</div>
+<div class="persona-info">
+<div class="persona-name">Kumar Subramaniam</div>
+<div class="persona-tagline">"I need things to work quickly and securely"</div>
+<div><strong>Age:</strong> 45 | <strong>Occupation:</strong> Bank Manager | <strong>Location:</strong> Penang</div>
+</div>
+</div>
+
+<div class="persona-section">
+<h4>🎯 Goals</h4>
+<ul style="margin-left:20px">
+<li>Manage finances securely on mobile</li>
+<li>Quick access to banking functions between meetings</li>
+<li>Stay informed about investments and markets</li>
+<li>Maintain work-life balance</li>
+</ul>
+</div>
+
+<div class="persona-section">
+<h4>😤 Frustrations</h4>
+<ul style="margin-left:20px">
+<li>Too many authentication steps slow him down</li>
+<li>Apps that aren't intuitive require learning time he doesn't have</li>
+<li>Concerned about security of mobile payments</li>
+<li>Finds many apps too "playful" and unprofessional</li>
+</ul>
+</div>
+
+<div class="persona-section">
+<h4>💻 Tech Profile</h4>
+<p><strong>Devices:</strong> iPhone, MacBook, iPad<br>
+<strong>Apps:</strong> Banking apps, Bloomberg, WhatsApp, Gmail<br>
+<strong>Tech Savvy:</strong> 6/10 - competent but conservative<br>
+<strong>Language Preference:</strong> English, some Tamil</p>
+</div>
+</div>
+
+<div class="tip-box">
+<strong>✨ How Many Personas Do You Need?</strong><br>
+• Usually 2-4 personas per project<br>
+• One primary persona (most important user type)<br>
+• 1-2 secondary personas (other significant user types)<br>
+• Don't create too many - team can't remember more than 4-5<br>
+• Base on RESEARCH DATA, not stereotypes
+</div>
+</section>
+
+<section id="templates">
+<h2>📋 Part 5: Research Templates & Tools</h2>
+<p>Use these templates to conduct professional user research:</p>
+
+<div class="template-library">
+<div class="template-card">
+<div class="template-icon">📝</div>
+<div class="template-title">Interview Script Template</div>
+<p>Structured guide with intro, main questions, probes, and closing</p>
+<a href="#" class="download-btn" onclick="alert('Template would download in real implementation'); return false;">Download Template</a>
+</div>
+
+<div class="template-card">
+<div class="template-icon">📊</div>
+<div class="template-title">Survey Template</div>
+<p>Complete survey structure with demographic, usage, and feedback sections</p>
+<a href="#" class="download-btn" onclick="alert('Template would download in real implementation'); return false;">Download Template</a>
+</div>
+
+<div class="template-card">
+<div class="template-icon">👤</div>
+<div class="template-title">Persona Template</div>
+<p>Professional persona format with all key sections</p>
+<a href="#" class="download-btn" onclick="alert('Template would download in real implementation'); return false;">Download Template</a>
+</div>
+
+<div class="template-card">
+<div class="template-icon">👁️</div>
+<div class="template-title">Observation Protocol</div>
+<p>Structured form for recording observations and context</p>
+<a href="#" class="download-btn" onclick="alert('Template would download in real implementation'); return false;">Download Template</a>
+</div>
+
+<div class="template-card">
+<div class="template-icon">✅</div>
+<div class="template-title">Consent Form</div>
+<p>Ethics and permission form for research participants</p>
+<a href="#" class="download-btn" onclick="alert('Template would download in real implementation'); return false;">Download Template</a>
+</div>
+
+<div class="template-card">
+<div class="template-icon">📈</div>
+<div class="template-title">Findings Report</div>
+<p>Template for documenting and presenting research results</p>
+<a href="#" class="download-btn" onclick="alert('Template would download in real implementation'); return false;">Download Template</a>
+</div>
+</div>
+
+<h3>Sample Interview Script</h3>
+<div class="interview-simulator">
+<h4>📝 Interview Script Example: Food Delivery App</h4>
+
+<div style="background:#f9f9f9;padding:15px;border-radius:8px;margin:15px 0">
+<strong>INTRODUCTION (2 minutes)</strong><br>
+"Hi [Name], thank you for participating today. This interview will take about 30 minutes. I'm researching how people use food delivery services to improve user experience. There are no right or wrong answers - I just want to understand your honest experiences. Is it okay if I record this for my notes? You can stop anytime."<br><br>
+
+<strong>WARM-UP (3 minutes)</strong><br>
+1. Tell me a bit about yourself - what do you do?<br>
+2. What devices do you use daily?<br><br>
+
+<strong>MAIN QUESTIONS (20 minutes)</strong><br>
+3. <strong>Tell me about the last time you ordered food online</strong><br>
+   → Probe: What made you decide to order vs. cook or go out?<br>
+   → Probe: Walk me through the process step by step<br><br>
+
+4. <strong>What food delivery apps do you use? Why those specifically?</strong><br>
+   → Probe: How did you discover them?<br>
+   → Probe: Have you tried others? Why did you stop using them?<br><br>
+
+5. <strong>What frustrates you most about ordering food online?</strong><br>
+   → Probe: Can you give me a specific example?<br>
+   → Probe: How do you deal with that frustration?<br><br>
+
+6. <strong>What do you love about current delivery apps?</strong><br>
+   → Probe: What keeps you coming back?<br><br>
+
+7. <strong>Tell me about a time when something went wrong with a delivery</strong><br>
+   → Probe: How was it resolved?<br>
+   → Probe: How did that affect your trust in the service?<br><br>
+
+<strong>CLOSING (5 minutes)</strong><br>
+8. If you could change one thing about food delivery apps, what would it be?<br>
+9. Is there anything else you think I should know about your experience?<br>
+10. Do you have any questions for me?<br><br>
+
+"Thank you so much for your time! Your insights are really valuable. [Provide incentive if applicable]"
+</div>
+</div>
+</section>
+
+<section id="activity">
+<h2>🎯 Class Activity: Persona Building Workshop</h2>
+
+<div class="activity-box">
+<h3>Partner Interview & Persona Creation</h3>
+<p><strong>Duration:</strong> 45 minutes</p>
+
+<h4>Part 1: Partner Interview (15 minutes)</h4>
+<p>Pair up with a classmate and interview them about their daily technology use:</p>
+
+<div style="background:#fff;padding:20px;border-radius:10px;margin:15px 0">
+<strong>Interview Questions:</strong>
+<ol style="margin:15px 0 10px 30px;line-height:1.8">
+<li>What devices do you use daily? (Phone, laptop, tablet?)</li>
+<li>What apps or websites do you use every day?</li>
+<li>What's your biggest frustration with technology?</li>
+<li>Tell me about your most satisfying tech experience recently</li>
+<li>On a scale of 1-10, how would you rate your tech skills? Why?</li>
+<li>What language(s) do you prefer for interfaces?</li>
+<li>Do you usually have good internet access? Data limits?</li>
+<li>What would make your tech experience better?</li>
+</ol>
+
+<div class="tip-box">
+<strong>Interview Tips:</strong><br>
+• Take detailed notes - you'll use these for your persona<br>
+• Ask follow-up questions: "Why?", "Tell me more", "Can you give an example?"<br>
+• Focus on understanding their experience, not judging<br>
+• Look for patterns and interesting details
+</div>
+</div>
+
+<h4>Part 2: Create Persona (20 minutes)</h4>
+<p>Use your interview notes to create a persona:</p>
+
+<div class="checklist">
+<div class="checklist-item">
+<input type="checkbox" id="activity1">
+<label for="activity1">Give them a name (NOT your partner's real name - keep it anonymous)</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="activity2">
+<label for="activity2">Add demographic details (age, occupation, location)</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="activity3">
+<label for="activity3">Create technology profile (devices, apps, skill level)</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="activity4">
+<label for="activity4">List 2-3 main goals related to technology</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="activity5">
+<label for="activity5">List 2-3 key frustrations or pain points</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="activity6">
+<label for="activity6">Add a quote that captures their attitude toward tech</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="activity7">
+<label for="activity7">Include context (when/where they use technology)</label>
+</div>
+</div>
+
+<h4>Part 3: Gallery Walk (10 minutes)</h4>
+<p>Post your persona and view others. Look for patterns:</p>
+<ul style="margin:10px 0 10px 30px;line-height:1.8">
+<li>How many distinct user types emerged across all personas?</li>
+<li>What common frustrations do you see?</li>
+<li>What patterns in tech usage?</li>
+<li>How do Malaysian context factors appear?</li>
+</ul>
+
+<div style="background:#fff;padding:20px;border-radius:10px;margin-top:20px">
+<h4>💡 Reflection Questions:</h4>
+<ul style="margin:15px 0 10px 30px;line-height:1.8">
+<li>How different is your persona from yourself?</li>
+<li>What surprised you in the interview?</li>
+<li>How would this persona use an app differently than you?</li>
+<li>How does this exercise change how you think about design?</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="quiz">
+<h2>📝 Knowledge Check Quiz</h2>
+
+<div class="quiz-container">
+<div class="quiz-question">
+<h4>Question 1: What's the difference between user needs and user wants?</h4>
+<div class="quiz-option" onclick="checkAnswer(this,false)">A) There is no difference - they're the same thing</div>
+<div class="quiz-option" onclick="checkAnswer(this,true)">B) Needs are fundamental problems; wants are specific solutions users think they need</div>
+<div class="quiz-option" onclick="checkAnswer(this,false)">C) Wants are more important than needs in design</div>
+</div>
+
+<div class="quiz-question">
+<h4>Question 2: How many users do you typically need for qualitative interviews?</h4>
+<div class="quiz-option" onclick="checkAnswer(this,false)">A) 1-2 is enough</div>
+<div class="quiz-option" onclick="checkAnswer(this,true)">B) 5-7 per user type to find 85% of issues</div>
+<div class="quiz-option" onclick="checkAnswer(this,false)">C) Always need 100+ users</div>
+</div>
+
+<div class="quiz-question">
+<h4>Question 3: Why should you avoid leading questions in interviews?</h4>
+<div class="quiz-option" onclick="checkAnswer(this,false)">A) They make interviews too short</div>
+<div class="quiz-option" onclick="checkAnswer(this,true)">B) They bias respondents and don't reveal genuine opinions</div>
+<div class="quiz-option" onclick="checkAnswer(this,false)">C) They are actually fine to use</div>
+</div>
+
+<div class="quiz-question">
+<h4>Question 4: What should a good persona include?</h4>
+<div class="quiz-option" onclick="checkAnswer(this,true)">A) Demographics, goals, frustrations, tech profile, and context</div>
+<div class="quiz-option" onclick="checkAnswer(this,false)">B) Just a name and photo</div>
+<div class="quiz-option" onclick="checkAnswer(this,false)">C) Only their job title</div>
+</div>
+
+<div class="quiz-question">
+<h4>Question 5: What is contextual inquiry?</h4>
+<div class="quiz-option" onclick="checkAnswer(this,false)">A) Asking survey questions via email</div>
+<div class="quiz-option" onclick="checkAnswer(this,true)">B) Observing users in their natural environment while asking questions</div>
+<div class="quiz-option" onclick="checkAnswer(this,false)">C) Reading about users online</div>
+</div>
+
+<div class="quiz-question">
+<h4>Question 6: When should you use surveys vs interviews?</h4>
+<div class="quiz-option" onclick="checkAnswer(this,true)">A) Surveys for broad quantitative data; interviews for deep qualitative insights</div>
+<div class="quiz-option" onclick="checkAnswer(this,false)">B) Always use surveys - they're faster</div>
+<div class="quiz-option" onclick="checkAnswer(this,false)">C) Always use interviews - they're better</div>
+</div>
+
+<div id="score" style="display:none;padding:20px;background:#11998e;color:#fff;border-radius:10px;text-align:center;margin-top:20px"></div>
+</div>
+</section>
+
+<section>
+<div style="background:linear-gradient(135deg,#a8edea 0%,#fed6e3 100%);border-radius:15px;padding:30px;margin:30px 0">
+<h2 style="color:#333">🎓 Requirements Gathering Cheat Sheet</h2>
+
+<div style="background:#fff;padding:20px;border-radius:10px;margin:15px 0">
+<h4>📋 Before Research</h4>
+<ul style="margin-left:25px;line-height:1.8">
+<li>Define research goals (What do you need to know?)</li>
+<li>Identify user types (Who will you talk to?)</li>
+<li>Choose appropriate methods (Interviews, surveys, observation?)</li>
+<li>Prepare materials (scripts, consent forms)</li>
+<li>Recruit participants (5-7 for interviews, 30+ for surveys)</li>
+</ul>
+</div>
+
+<div style="background:#fff;padding:20px;border-radius:10px;margin:15px 0">
+<h4>🔍 During Research</h4>
+<ul style="margin-left:25px;line-height:1.8">
+<li>Listen more than you talk (80/20 rule)</li>
+<li>Observe behavior, not just words</li>
+<li>Ask "why" follow-ups</li>
+<li>Take detailed notes or record (with permission)</li>
+<li>Stay neutral and curious - don't judge</li>
+<li>Look for non-verbal cues</li>
+</ul>
+</div>
+
+<div style="background:#fff;padding:20px;border-radius:10px;margin:15px 0">
+<h4>📊 After Research</h4>
+<ul style="margin-left:25px;line-height:1.8">
+<li>Organize and review all findings</li>
+<li>Look for patterns across users</li>
+<li>Create personas representing key user types</li>
+<li>Document requirements clearly</li>
+<li>Share findings with team</li>
+<li>Start planning design solutions</li>
+</ul>
+</div>
+</div>
+
+<div style="background:linear-gradient(135deg,#11998e 0%,#38ef7d 100%);color:#fff;border-radius:15px;padding:30px;margin:30px 0">
+<h2 style="color:#fff">🚀 What to Learn Next: Week 4</h2>
+<div style="background:rgba(255,255,255,.2);border-radius:10px;padding:20px;margin:15px 0">
+<h3 style="color:#fff">Task Analysis Methods (⭐⭐⭐ Essential)</h3>
+<p>Break down user tasks to understand workflows. Critical for Assignment 1!</p>
+</div>
+<div style="background:rgba(255,255,255,.2);border-radius:10px;padding:20px;margin:15px 0">
+<h3 style="color:#fff">Requirements Documentation (⭐⭐⭐ Essential)</h3>
+<p>Learn to write clear, testable requirements that guide design.</p>
+</div>
+<div style="background:rgba(255,255,255,.2);border-radius:10px;padding:20px;margin:15px 0">
+<h3 style="color:#fff">User Journey Mapping (⭐⭐ Important)</h3>
+<p>Visualize the complete user experience from start to finish.</p>
+</div>
+</div>
+
+<div style="background:#f5f5f5;border-radius:15px;padding:30px;margin:30px 0">
+<h2 style="color:#11998e">📚 Resources</h2>
+<a href="https://www.nngroup.com/topic/user-research/" style="display:block;padding:15px;margin:10px 0;background:#fff;border-radius:10px;color:#11998e;text-decoration:none">📖 Nielsen Norman Group: User Research</a>
+<a href="https://www.interaction-design.org/literature/topics/user-research" style="display:block;padding:15px;margin:10px 0;background:#fff;border-radius:10px;color:#11998e;text-decoration:none">📖 IxDF: User Research Methods</a>
+<a href="https://uxpressia.com/templates" style="display:block;padding:15px;margin:10px 0;background:#fff;border-radius:10px;color:#11998e;text-decoration:none">📖 Persona Templates</a>
+
+<div style="background:#fff3cd;padding:20px;border-radius:10px;border-left:5px solid #ffc107;margin-top:20px">
+<h4>📝 Assignment 1 Progress Checkpoint</h4>
+<p>By end of Week 3, you should have:</p>
+<div class="checklist">
+<div class="checklist-item">
+<input type="checkbox" id="assign1">
+<label for="assign1">Selected your Malaysian system to analyze</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="assign2">
+<label for="assign2">Identified user types (primary, secondary, tertiary)</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="assign3">
+<label for="assign3">Conducted at least 2-3 user interviews (target: 5+)</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="assign4">
+<label for="assign4">Started drafting 2 user personas</label>
+</div>
+<div class="checklist-item">
+<input type="checkbox" id="assign5">
+<label for="assign5">Documented initial findings and patterns</label>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<div style="background:linear-gradient(135deg,#11998e 0%,#38ef7d 100%);color:#fff;padding:30px;text-align:center">
+<h3>🔍 You're Now a User Research Expert!</h3>
+<p style="font-size:1.1em;margin-top:15px">You have the tools to discover what users really need!</p>
+<p style="margin-top:20px">Ready for Week 4: Task Analysis! 👋</p>
+<p style="font-size:.9em;margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,.3)">CS202: HCI | Week 3 | © 2024</p>
+</div>
+</div>
+</div>
+
+<script>
+let score=0,answered=0;
+function checkAnswer(el,correct){
+const opts=el.parentElement.querySelectorAll('.quiz-option');
+opts.forEach(o=>o.style.pointerEvents='none');
+if(correct){
+el.classList.add('correct');
+score++;
+}else{
+el.classList.add('incorrect');
+opts.forEach(o=>{if(o.onclick.toString().includes('true'))o.classList.add('correct')});
+}
+answered++;
+if(answered==6){
+const pct=score/6*100;
+let msg=pct>=83?'🎉 Excellent! You understand user research!':pct>=67?'👍 Good work! Review missed topics.':'📚 Keep studying the research methods!';
+document.getElementById('score').innerHTML='<strong>Score: '+score+'/6 ('+pct.toFixed(0)+'%)</strong><br>'+msg;
+document.getElementById('score').style.display='block';
+}
+}
+document.querySelectorAll('nav a').forEach(a=>{
+a.addEventListener('click',e=>{
+e.preventDefault();
+document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});
+});
+});
+</script>
+</body>
+</html>

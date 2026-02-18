@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 7: Hardware, Components & GUI Design | CS202 HCI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00D9FF;
+            --neon-purple: #B47CFF;
+            --neon-pink: #FF006E;
+            --neon-green: #06FFA5;
+            --neon-yellow: #FFD93D;
+            --dark-bg: #0A0E27;
+            --dark-card: #1A1F3A;
+            --dark-border: #2D3561;
+            --light-text: #E8EAED;
+            --gray-text: #9BA4B5;
+            --success: #06FFA5;
+            --warning: #FFD93D;
+            --error: #FF006E;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--dark-bg);
+            color: var(--light-text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 217, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(180, 124, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 0, 110, 0.1) 0%, transparent 50%);
+            z-index: -1;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        .hero {
+            padding: 5rem 2rem 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '🖱️⌨️👆🎤🖼️';
+            position: absolute;
+            font-size: 10rem;
+            opacity: 0.05;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            letter-spacing: 3rem;
+            pointer-events: none;
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+            animation: slideIn 0.8s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero .subtitle {
+            font-size: 1.3rem;
+            color: var(--gray-text);
+            font-weight: 300;
+            animation: fadeIn 0.8s ease-out 0.3s both;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .week-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .nav-container {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--dark-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-pills {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 1rem 2rem;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .nav-pill {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--dark-border);
+            border-radius: 12px;
+            background: var(--dark-card);
+            color: var(--light-text);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-pill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .nav-pill:hover::before {
+            opacity: 0.2;
+        }
+        
+        .nav-pill:hover {
+            transform: translateY(-2px);
+            border-color: var(--neon-blue);
+            box-shadow: 0 4px 20px rgba(0, 217, 255, 0.3);
+        }
+        
+        .nav-pill span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 6vw;
+        }
+        
+        section {
+            background: var(--dark-card);
+            margin: 2rem auto;
+            padding: 3rem;
+            border-radius: 24px;
+            border: 1px solid var(--dark-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 0.6s ease-out both;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+            letter-spacing: -1px;
+        }
+        
+        h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--neon-purple);
+            margin: 2.5rem 0 1.5rem;
+            letter-spacing: -0.5px;
+        }
+        
+        h4 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--light-text);
+            margin: 1.5rem 0 1rem;
+        }
+        
+        .info-box, .tip-box, .warning-box {
+            padding: 1.5rem 1.5rem 1.5rem 4rem;
+            border-radius: 16px;
+            margin: 2rem 0;
+            border-left: 4px solid;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+        
+        .info-box {
+            background: rgba(0, 217, 255, 0.1);
+            border-left-color: var(--neon-blue);
+        }
+        
+        .tip-box {
+            background: rgba(6, 255, 165, 0.1);
+            border-left-color: var(--neon-green);
+        }
+        
+        .warning-box {
+            background: rgba(255, 217, 61, 0.1);
+            border-left-color: var(--neon-yellow);
+        }
+        
+        .info-box::before {
+            content: 'ℹ️';
+            position: absolute;
+            left: 1.5rem;
+            top: 1.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .tip-box::before {
+            content: '💡';
+            position: absolute;
+            left: 1.5rem;
+            top: 1.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .warning-box::before {
+            content: '⚠️';
+            position: absolute;
+            left: 1.5rem;
+            top: 1.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .device-card {
+            background: linear-gradient(135deg, rgba(180, 124, 255, 0.1), rgba(0, 217, 255, 0.1));
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .device-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .device-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 217, 255, 0.2);
+            border-color: var(--neon-blue);
+        }
+        
+        .device-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .device-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: block;
+            filter: drop-shadow(0 0 20px rgba(0, 217, 255, 0.5));
+        }
+        
+        .device-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--light-text);
+            margin-bottom: 1rem;
+        }
+        
+        .rating-bar {
+            margin: 0.75rem 0;
+            font-size: 0.9rem;
+        }
+        
+        .rating-label {
+            color: var(--gray-text);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        
+        .bar-container {
+            background: rgba(255, 255, 255, 0.05);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .component-card {
+            background: rgba(26, 31, 58, 0.8);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .component-card:hover {
+            transform: scale(1.05);
+            border-color: var(--neon-purple);
+            box-shadow: 0 12px 24px rgba(180, 124, 255, 0.2);
+        }
+        
+        .component-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .component-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--neon-purple);
+            margin-bottom: 0.5rem;
+        }
+        
+        .component-desc {
+            font-size: 0.9rem;
+            color: var(--gray-text);
+            line-height: 1.6;
+        }
+        
+        .interactive-demo {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--dark-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .demo-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--neon-blue);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .selector-quiz {
+            background: linear-gradient(135deg, rgba(180, 124, 255, 0.05), rgba(255, 0, 110, 0.05));
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+        }
+        
+        .question {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(26, 31, 58, 0.6);
+            border-radius: 12px;
+            border-left: 4px solid var(--neon-purple);
+        }
+        
+        .question-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--neon-blue);
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .radio-option:hover {
+            border-color: var(--neon-purple);
+            background: rgba(180, 124, 255, 0.1);
+        }
+        
+        .radio-option input[type="radio"] {
+            margin-right: 1rem;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--neon-purple);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-block;
+            text-decoration: none;
+            font-family: 'Sora', sans-serif;
+            box-shadow: 0 4px 15px rgba(0, 217, 255, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 217, 255, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(180, 124, 255, 0.2));
+            border: 2px solid var(--neon-blue);
+            padding: 2rem;
+            border-radius: 16px;
+            margin-top: 2rem;
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-box.show {
+            display: block;
+        }
+        
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--neon-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 2rem 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--dark-border);
+        }
+        
+        .comparison-table th {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(180, 124, 255, 0.2));
+            color: var(--neon-blue);
+            padding: 1.25rem;
+            font-weight: 700;
+            text-align: left;
+            border-bottom: 2px solid var(--dark-border);
+        }
+        
+        .comparison-table td {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--dark-border);
+            background: rgba(26, 31, 58, 0.3);
+            color: var(--light-text);
+        }
+        
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .comparison-table tr:hover td {
+            background: rgba(0, 217, 255, 0.05);
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0.25rem;
+        }
+        
+        .tag.best { 
+            background: rgba(6, 255, 165, 0.2);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+        
+        .tag.good { 
+            background: rgba(0, 217, 255, 0.2);
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+        }
+        
+        .tag.fair { 
+            background: rgba(255, 217, 61, 0.2);
+            color: var(--neon-yellow);
+            border: 1px solid var(--neon-yellow);
+        }
+        
+        .tag.poor { 
+            background: rgba(255, 0, 110, 0.2);
+            color: var(--neon-pink);
+            border: 1px solid var(--neon-pink);
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--dark-border);
+            border-left: 4px solid var(--neon-blue);
+            color: var(--light-text);
+            padding: 1.5rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            margin: 1.5rem 0;
+            line-height: 1.6;
+        }
+        
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .color-swatch {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--dark-border);
+            transition: transform 0.3s ease;
+        }
+        
+        .color-swatch:hover {
+            transform: scale(1.05);
+        }
+        
+        .color-display {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .color-info {
+            padding: 1rem;
+            background: var(--dark-card);
+            text-align: center;
+        }
+        
+        .color-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .color-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--gray-text);
+        }
+        
+        .tab-container {
+            margin: 2rem 0;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid var(--dark-border);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray-text);
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-family: 'Sora', sans-serif;
+        }
+        
+        .tab-button.active {
+            color: var(--neon-blue);
+            border-bottom-color: var(--neon-blue);
+        }
+        
+        .tab-button:hover {
+            color: var(--neon-blue);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 1rem 1rem 1rem 3rem;
+            margin: 0.75rem 0;
+            background: rgba(6, 255, 165, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid var(--neon-green);
+            position: relative;
+        }
+        
+        .checklist li::before {
+            content: '✅';
+            position: absolute;
+            left: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .spec-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--dark-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .spec-row:last-child {
+            border-bottom: none;
+        }
+        
+        .spec-label {
+            color: var(--gray-text);
+            font-weight: 600;
+        }
+        
+        .spec-value {
+            color: var(--neon-blue);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .footer {
+            background: rgba(26, 31, 58, 0.8);
+            border-top: 1px solid var(--dark-border);
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 100%;
+            margin: 0 auto 2rem;
+        }
+        
+        .footer-section h3 {
+            color: var(--neon-purple);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .footer-section a {
+            color: var(--gray-text);
+            text-decoration: none;
+            display: block;
+            margin: 0.5rem 0;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-section a:hover {
+            color: var(--neon-blue);
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, rgba(0, 217, 255, 0.3) 0%, rgba(0, 217, 255, 0.3) 100%);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            section {
+                padding: 2rem 1.5rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .device-grid,
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <a href="../index.html" style="position:absolute;top:20px;left:24px;color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.9rem;font-weight:500;z-index:2;transition:color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.8)'">← Course Home</a>
+        <div class="week-badge">WEEK 7</div>
+        <h1>Hardware, Components & GUI Design</h1>
+        <p class="subtitle">Building Interfaces with Components | CS202 HCI</p>
+    </div>
+
+    <nav class="nav-container">
+        <div class="nav-pills">
+            <a href="#hardware" class="nav-pill"><span>🖱️ Hardware Devices</span></a>
+            <a href="#components" class="nav-pill"><span>🧩 UI Components</span></a>
+            <a href="#gui" class="nav-pill"><span>🎨 GUI Design</span></a>
+            <a href="#tools" class="nav-pill"><span>🛠️ Interactive Tools</span></a>
+            <a href="#quiz" class="nav-pill"><span>📝 Quiz</span></a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Introduction Section -->
+        <section id="intro">
+            <h2>📚 Course Overview</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 1.5rem;">This week focuses on the <span class="highlight">practical building blocks of interfaces</span>: hardware input/output devices and software UI components. You'll learn to select appropriate interaction devices, choose the right software elements, and apply GUI design principles to create professional, accessible interfaces.</p>
+            
+            <div class="info-box">
+                <strong>Learning Objectives:</strong>
+                <ul style="margin-top: 1rem; margin-left: 1.5rem; line-height: 2;">
+                    <li>Select appropriate hardware input/output devices for different contexts</li>
+                    <li>Choose the right software UI components for user tasks</li>
+                    <li>Apply GUI design principles: layout, color, typography, spacing</li>
+                    <li>Create consistent, accessible interfaces with design systems</li>
+                    <li>Design mobile-first for Malaysian users</li>
+                    <li>Build component libraries and style guides for Assignment 2</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 1: Hardware Devices -->
+        <section id="hardware">
+            <h2>🖱️ Part 1: Choosing Interaction Devices - Hardware</h2>
+            
+            <h3>Input Devices</h3>
+            <p style="margin-bottom: 2rem;">Different hardware devices have different capabilities and constraints. Understanding these helps you design interfaces that work optimally with available input methods.</p>
+
+            <div class="device-grid">
+                <div class="device-card">
+                    <span class="device-icon">🖱️</span>
+                    <div class="device-name">Mouse & Trackpad</div>
+                    <p style="color: var(--gray-text); margin-bottom: 1rem;">Pointing device for desktop/laptop computers</p>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Speed</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Precision</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Learning Curve</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <span class="tag best">Best for: Precision tasks</span>
+                        <span class="tag poor">Avoid: Mobile devices</span>
+                    </div>
+                </div>
+
+                <div class="device-card">
+                    <span class="device-icon">⌨️</span>
+                    <div class="device-name">Keyboard</div>
+                    <p style="color: var(--gray-text); margin-bottom: 1rem;">Text input and command execution</p>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Speed (Text Entry)</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Precision</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Learning Curve</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 40%"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <span class="tag best">Best for: Text input, shortcuts</span>
+                        <span class="tag poor">Avoid: Visual selection</span>
+                    </div>
+                </div>
+
+                <div class="device-card">
+                    <span class="device-icon">👆</span>
+                    <div class="device-name">Touchscreen</div>
+                    <p style="color: var(--gray-text); margin-bottom: 1rem;">Direct manipulation on mobile & tablets</p>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Speed</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Precision</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Learning Curve</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <span class="tag best">Best for: Mobile, direct manipulation</span>
+                        <span class="tag poor">Avoid: Precise selection</span>
+                    </div>
+                </div>
+
+                <div class="device-card">
+                    <span class="device-icon">🎤</span>
+                    <div class="device-name">Voice Input</div>
+                    <p style="color: var(--gray-text); margin-bottom: 1rem;">Speech recognition for hands-free control</p>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Speed (When Working)</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Precision</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 30%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Learning Curve</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <span class="tag best">Best for: Hands-free, accessibility</span>
+                        <span class="tag poor">Avoid: Noisy environments</span>
+                    </div>
+                </div>
+
+                <div class="device-card">
+                    <span class="device-icon">✏️</span>
+                    <div class="device-name">Stylus/Pen</div>
+                    <p style="color: var(--gray-text); margin-bottom: 1rem;">Precision drawing and writing input</p>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Speed</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Precision</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 95%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Learning Curve</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <span class="tag best">Best for: Drawing, handwriting</span>
+                        <span class="tag fair">Requires: Special hardware</span>
+                    </div>
+                </div>
+
+                <div class="device-card">
+                    <span class="device-icon">📸</span>
+                    <div class="device-name">Camera & Sensors</div>
+                    <p style="color: var(--gray-text); margin-bottom: 1rem;">QR codes, facial recognition, biometrics</p>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Speed</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Precision</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-bar">
+                        <span class="rating-label">Learning Curve</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <span class="tag best">Best for: Authentication, scanning</span>
+                        <span class="tag good">Popular: QR payments in Malaysia</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>📊 Malaysian Context:</strong> 62% of Malaysians access the internet primarily via mobile devices. This means <strong>touchscreen input is the most critical input method</strong> to design for. Voice input faces challenges with multilingual support (BM, English, Chinese, Tamil) and code-switching (Manglish).
+            </div>
+
+            <h3>Device Selection Criteria</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Criteria</th>
+                        <th>Considerations</th>
+                        <th>Malaysian Context</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>User Capabilities</strong></td>
+                        <td>Physical abilities, age, tech literacy</td>
+                        <td>Varying digital literacy levels - design for inclusivity</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Task Requirements</strong></td>
+                        <td>Speed vs. precision, frequency of use</td>
+                        <td>Mobile-first for daily tasks (e-wallet, food delivery)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Context of Use</strong></td>
+                        <td>Mobile, office, public space, environmental noise</td>
+                        <td>On-the-go usage common (public transport, mamak stalls)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Accessibility</strong></td>
+                        <td>Screen readers, voice control, alternative inputs</td>
+                        <td>WCAG compliance required for government services</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Device Availability</strong></td>
+                        <td>What devices do users have access to?</td>
+                        <td>95% mobile penetration, but varied device capabilities</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="tip-box">
+                <strong>💡 Design Tip:</strong> Always design for <span class="highlight">touch targets of at least 44×44px</span> (Apple HIG) or 48×48px (Material Design) on mobile interfaces. Fingers are less precise than mouse cursors!
+            </div>
+        </section>
+
+        <!-- Part 2: Software Components -->
+        <section id="components">
+            <h2>🧩 Part 2: Choosing UI Components - Software Elements</h2>
+            
+            <p style="margin-bottom: 2rem;">Software components are the building blocks of your interface. Choosing the right component for each user task is critical for creating intuitive, efficient interactions.</p>
+
+            <h3>Navigation Components</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <span class="component-icon">📑</span>
+                    <div class="component-name">Tabs</div>
+                    <p class="component-desc">Switch between related views without leaving the page. Best for 3-7 sections.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🧭</span>
+                    <div class="component-name">Navigation Bar</div>
+                    <p class="component-desc">Primary navigation at top or bottom. Bottom nav popular for mobile (Grab, Shopee).</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🍔</span>
+                    <div class="component-name">Hamburger Menu</div>
+                    <p class="component-desc">Space-saving menu for secondary navigation. Use when space is limited.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🍞</span>
+                    <div class="component-name">Breadcrumbs</div>
+                    <p class="component-desc">Show hierarchy and allow easy backtracking. Essential for deep navigation.</p>
+                </div>
+            </div>
+
+            <h3>Input Components</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <span class="component-icon">✏️</span>
+                    <div class="component-name">Text Input</div>
+                    <p class="component-desc">Single-line text entry. Use for names, emails, short text. Add validation!</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🔢</span>
+                    <div class="component-name">Number Input</div>
+                    <p class="component-desc">Numeric entry with steppers. Good for quantities, prevent non-numeric input.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">📅</span>
+                    <div class="component-name">Date Picker</div>
+                    <p class="component-desc">Calendar UI for date selection. Prevents format errors, visual selection.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">📋</span>
+                    <div class="component-name">Dropdown/Select</div>
+                    <p class="component-desc">Choose one from 5-15 options. Use radio buttons for 2-4 options instead.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🔘</span>
+                    <div class="component-name">Radio Buttons</div>
+                    <p class="component-desc">Single selection from 2-5 visible options. All choices shown at once.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">☑️</span>
+                    <div class="component-name">Checkboxes</div>
+                    <p class="component-desc">Multiple selections allowed. Independent options, not mutually exclusive.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🔄</span>
+                    <div class="component-name">Toggle Switch</div>
+                    <p class="component-desc">Binary on/off states with immediate effect. Clear visual feedback.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🎚️</span>
+                    <div class="component-name">Slider</div>
+                    <p class="component-desc">Select from continuous range. Good for adjustments, less precise than input.</p>
+                </div>
+            </div>
+
+            <h3>Action Components</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <span class="component-icon">🔵</span>
+                    <div class="component-name">Primary Button</div>
+                    <p class="component-desc">Most important action on screen. One per screen maximum. Prominent styling.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">⚪</span>
+                    <div class="component-name">Secondary Button</div>
+                    <p class="component-desc">Alternative or less important actions. Subtle styling, outlined or ghost.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🔗</span>
+                    <div class="component-name">Text Button/Link</div>
+                    <p class="component-desc">Minimal visual weight. For tertiary actions or navigation.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">⭐</span>
+                    <div class="component-name">Floating Action Button</div>
+                    <p class="component-desc">Quick access to primary action. Common in mobile apps (add, create, compose).</p>
+                </div>
+            </div>
+
+            <h3>Component Selection Decision Matrix</h3>
+            <div class="interactive-demo">
+                <div class="demo-title">When to Use Which Component?</div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Good Choice</th>
+                            <th>Bad Choice</th>
+                            <th>Why</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Select gender (2 options)</td>
+                            <td><span class="tag best">Radio Buttons</span></td>
+                            <td><span class="tag poor">Dropdown</span></td>
+                            <td>All options visible, no hidden choices</td>
+                        </tr>
+                        <tr>
+                            <td>Enter birth date</td>
+                            <td><span class="tag best">Date Picker</span></td>
+                            <td><span class="tag poor">Text Input</span></td>
+                            <td>Visual selection, prevents format errors</td>
+                        </tr>
+                        <tr>
+                            <td>Choose country (195 options)</td>
+                            <td><span class="tag best">Autocomplete</span></td>
+                            <td><span class="tag poor">Dropdown</span></td>
+                            <td>Too many options to scroll, typing is faster</td>
+                        </tr>
+                        <tr>
+                            <td>Enable notifications (on/off)</td>
+                            <td><span class="tag best">Toggle Switch</span></td>
+                            <td><span class="tag poor">Checkbox</span></td>
+                            <td>Immediate effect, clear binary state</td>
+                        </tr>
+                        <tr>
+                            <td>Set volume (0-100)</td>
+                            <td><span class="tag best">Slider</span></td>
+                            <td><span class="tag poor">Number Input</span></td>
+                            <td>Continuous value, visual feedback</td>
+                        </tr>
+                        <tr>
+                            <td>Select toppings (multiple)</td>
+                            <td><span class="tag best">Checkboxes</span></td>
+                            <td><span class="tag poor">Radio Buttons</span></td>
+                            <td>Multiple selections allowed</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Common Component Mistakes:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>Using dropdowns for 2-3 options (use radio buttons instead)</li>
+                    <li>Making mobile tap targets too small (&lt;44px)</li>
+                    <li>Using custom icons without labels (not universally understood)</li>
+                    <li>Hiding labels with placeholder text (accessibility issue)</li>
+                    <li>Not showing disabled state clearly (users confused)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 3: GUI Design -->
+        <section id="gui">
+            <h2>🎨 Part 3: Graphical User Interface Design</h2>
+            
+            <h3>Layout Principles</h3>
+            <p style="margin-bottom: 1.5rem;">Great GUI design starts with solid layout fundamentals. These principles create visual hierarchy and guide users through your interface.</p>
+
+            <div class="component-grid">
+                <div class="component-card">
+                    <span class="component-icon">📐</span>
+                    <div class="component-name">Grid System</div>
+                    <p class="component-desc">Align elements to columns for structure and consistency. Common: 12-column grid.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🏔️</span>
+                    <div class="component-name">Visual Hierarchy</div>
+                    <p class="component-desc">Size, color, weight show importance. Guide eye through information flow.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🌌</span>
+                    <div class="component-name">Whitespace</div>
+                    <p class="component-desc">Empty space isn't wasted - it improves readability and focus.</p>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">🎯</span>
+                    <div class="component-name">Grouping</div>
+                    <p class="component-desc">Related elements close together (Gestalt proximity). Clear relationships.</p>
+                </div>
+            </div>
+
+            <h3>Color in GUI Design</h3>
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchTab('color-basics')">🎨 Color Basics</button>
+                    <button class="tab-button" onclick="switchTab('color-accessibility')">♿ Accessibility</button>
+                    <button class="tab-button" onclick="switchTab('color-culture')">🌏 Cultural Context</button>
+                </div>
+
+                <div id="color-basics" class="tab-content active">
+                    <h4>Color Psychology & Schemes</h4>
+                    <p style="margin-bottom: 1.5rem;">Colors communicate meaning and evoke emotions. Choose strategically!</p>
+                    
+                    <div class="color-palette">
+                        <div class="color-swatch">
+                            <div class="color-display" style="background: #0066CC; color: white;">Primary</div>
+                            <div class="color-info">
+                                <div class="color-name">Blue</div>
+                                <div class="color-value">#0066CC</div>
+                                <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--gray-text);">Trust, professionalism</p>
+                            </div>
+                        </div>
+                        
+                        <div class="color-swatch">
+                            <div class="color-display" style="background: #28A745; color: white;">Success</div>
+                            <div class="color-info">
+                                <div class="color-name">Green</div>
+                                <div class="color-value">#28A745</div>
+                                <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--gray-text);">Success, positive</p>
+                            </div>
+                        </div>
+                        
+                        <div class="color-swatch">
+                            <div class="color-display" style="background: #FFC107; color: #000;">Warning</div>
+                            <div class="color-info">
+                                <div class="color-name">Yellow</div>
+                                <div class="color-value">#FFC107</div>
+                                <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--gray-text);">Caution, attention</p>
+                            </div>
+                        </div>
+                        
+                        <div class="color-swatch">
+                            <div class="color-display" style="background: #DC3545; color: white;">Error</div>
+                            <div class="color-info">
+                                <div class="color-name">Red</div>
+                                <div class="color-value">#DC3545</div>
+                                <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--gray-text);">Error, danger, stop</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-box">
+                        <strong>Color Scheme Types:</strong>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                            <li><strong>Monochromatic:</strong> Shades of one color (safe, cohesive)</li>
+                            <li><strong>Complementary:</strong> Opposite colors (high contrast, vibrant)</li>
+                            <li><strong>Analogous:</strong> Adjacent colors (harmonious, natural)</li>
+                            <li><strong>Triadic:</strong> Three evenly spaced colors (balanced, colorful)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="color-accessibility" class="tab-content">
+                    <h4>Color Contrast & Accessibility</h4>
+                    <p style="margin-bottom: 1.5rem;">WCAG (Web Content Accessibility Guidelines) defines minimum contrast ratios to ensure readability for all users, including those with visual impairments.</p>
+                    
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Text Size</th>
+                                <th>WCAG AA</th>
+                                <th>WCAG AAA</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Normal text</strong><br>&lt;18px regular or &lt;14px bold</td>
+                                <td><span class="tag good">4.5:1</span></td>
+                                <td><span class="tag best">7:1</span></td>
+                                <td style="background: white; color: #555;">This text</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Large text</strong><br>≥18px regular or ≥14px bold</td>
+                                <td><span class="tag good">3:1</span></td>
+                                <td><span class="tag best">4.5:1</span></td>
+                                <td style="background: white; color: #777; font-size: 1.2rem;">This text</td>
+                            </tr>
+                            <tr>
+                                <td><strong>UI Components</strong><br>Buttons, form borders, icons</td>
+                                <td><span class="tag good">3:1</span></td>
+                                <td>—</td>
+                                <td>Against adjacent colors</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="warning-box">
+                        <strong>⚠️ Critical Rules:</strong>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                            <li><strong>Never rely on color alone</strong> to convey meaning (use icons, text, patterns)</li>
+                            <li>Test with color blindness simulators (8% of men, 0.5% of women affected)</li>
+                            <li>Ensure focus indicators are visible (keyboard navigation)</li>
+                            <li>Dark mode and light mode both need proper contrast</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="color-culture" class="tab-content">
+                    <h4>Cultural Color Meanings - Malaysian Context</h4>
+                    <p style="margin-bottom: 1.5rem;">Colors carry different meanings across cultures. Understanding Malaysian cultural associations helps create appropriate, resonant designs.</p>
+                    
+                    <div class="spec-card">
+                        <div class="spec-row">
+                            <span class="spec-label">🔴 Red</span>
+                            <span class="spec-value">Lucky, prosperity (Chinese influence) | Caution/stop</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">🟡 Gold/Yellow</span>
+                            <span class="spec-value">Royalty, prosperity (Malay culture) | Premium quality</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">🟢 Green</span>
+                            <span class="spec-value">Islamic color, nature, harmony | Positive actions</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">🔵 Blue</span>
+                            <span class="spec-value">Trust, technology, stability | Common for fintech</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">⚫ Black</span>
+                            <span class="spec-value">Sophistication, luxury | Avoid for mourning contexts</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">⚪ White</span>
+                            <span class="spec-value">Purity, cleanliness | Mourning in some contexts</span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>Design Considerations:</strong>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                            <li>Red/Gold combinations popular during festive seasons (CNY, Raya)</li>
+                            <li>Green associated with halal, Islamic finance, nature</li>
+                            <li>Blue widely accepted for tech/finance (Maybank, Touch 'n Go)</li>
+                            <li>Test color combinations with Malaysian users from different backgrounds</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Typography</h3>
+            <p style="margin-bottom: 1.5rem;">Typography affects readability, hierarchy, and brand perception. Choose wisely!</p>
+            
+            <div class="spec-card">
+                <h4 style="margin-bottom: 1rem;">Type Hierarchy Example</h4>
+                <div style="font-size: 2.5rem; font-weight: 800; margin: 1rem 0;">H1 - Display Heading</div>
+                <div style="font-size: 2rem; font-weight: 700; margin: 1rem 0;">H2 - Section Heading</div>
+                <div style="font-size: 1.5rem; font-weight: 600; margin: 1rem 0;">H3 - Subsection Title</div>
+                <div style="font-size: 1.25rem; font-weight: 600; margin: 1rem 0;">H4 - Component Heading</div>
+                <div style="font-size: 1.1rem; font-weight: 400; margin: 1rem 0;">Body Large - Introductions, emphasis</div>
+                <div style="font-size: 1rem; font-weight: 400; margin: 1rem 0;">Body - Regular paragraph text, most readable at 16px</div>
+                <div style="font-size: 0.875rem; font-weight: 400; margin: 1rem 0; color: var(--gray-text);">Body Small - Secondary information</div>
+                <div style="font-size: 0.75rem; font-weight: 400; margin: 1rem 0; color: var(--gray-text);">Caption - Metadata, timestamps, labels</div>
+            </div>
+
+            <div class="tip-box">
+                <strong>Typography Best Practices:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li><strong>Font selection:</strong> Max 2-3 font families (display + body + monospace)</li>
+                    <li><strong>Line height:</strong> 1.5-1.7 for body text, 1.2-1.3 for headings</li>
+                    <li><strong>Line length:</strong> 50-75 characters optimal for readability</li>
+                    <li><strong>Font size:</strong> Minimum 16px for body text on web</li>
+                    <li><strong>Multilingual:</strong> Test with Latin, Arabic, Chinese, Tamil scripts</li>
+                    <li><strong>Contrast:</strong> Sufficient contrast between text and background</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <strong>Malaysian Multilingual Typography:</strong><br>
+                Support for multiple scripts is essential in Malaysia. Consider:
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li><strong>Latin:</strong> English, Bahasa Melayu (most common)</li>
+                    <li><strong>Chinese:</strong> Simplified/Traditional (needs larger sizes, different line heights)</li>
+                    <li><strong>Tamil:</strong> Requires specific font support, larger sizes</li>
+                    <li><strong>Arabic/Jawi:</strong> Right-to-left direction support</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Interactive Tools Section -->
+        <section id="tools">
+            <h2>🛠️ Part 4: Interactive Design Tools</h2>
+            
+            <h3>Component Selector Wizard</h3>
+            <div class="selector-quiz">
+                <p style="font-size: 1.1rem; margin-bottom: 2rem; text-align: center;">Answer these questions to get component recommendations for your Assignment 2:</p>
+                
+                <div class="question">
+                    <div class="question-text">Q1: What data are you collecting/displaying?</div>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="text-short">
+                            <span>Text (short) - Name, email, title</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="text-long">
+                            <span>Text (long) - Comments, descriptions</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="number">
+                            <span>Number - Quantity, price, age</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="date">
+                            <span>Date/Time</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="single">
+                            <span>Single choice from list</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="multiple">
+                            <span>Multiple choices from list</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="boolean">
+                            <span>Boolean (yes/no, on/off)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">Q2: How many options? (if selecting from list)</div>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="few">
+                            <span>2-3 options</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="several">
+                            <span>4-7 options</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="many">
+                            <span>8-20 options</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="lots">
+                            <span>20+ options</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">Q3: What device?</div>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="desktop">
+                            <span>Desktop/Laptop primarily</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="mobile">
+                            <span>Mobile phone primarily</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="both">
+                            <span>Both (responsive design)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">Q4: How important is speed?</div>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="critical">
+                            <span>Critical (used frequently)</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="moderate">
+                            <span>Moderate</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="not-critical">
+                            <span>Not critical (occasional use)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="getComponentRecommendation()">Get Component Recommendation 🎯</button>
+
+                <div id="component-result" class="result-box">
+                    <div class="result-title">Recommended Component:</div>
+                    <div id="component-text"></div>
+                </div>
+            </div>
+
+            <h3>Design Specifications Template</h3>
+            <div class="interactive-demo">
+                <div class="demo-title">Example: Primary Button Specifications</div>
+                <div class="spec-card">
+                    <h4 style="margin-bottom: 1rem;">Visual Design</h4>
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <button style="background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); color: white; padding: 1rem 2rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 217, 255, 0.3);">
+                            Primary Button
+                        </button>
+                    </div>
+                    
+                    <h4 style="margin: 1.5rem 0 1rem;">Specifications</h4>
+                    <div class="spec-row">
+                        <span class="spec-label">Height</span>
+                        <span class="spec-value">44px (mobile), 36px (desktop)</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Padding</span>
+                        <span class="spec-value">16px horizontal, 12px vertical</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Background</span>
+                        <span class="spec-value">linear-gradient(135deg, #00D9FF, #B47CFF)</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Text</span>
+                        <span class="spec-value">16px, Bold (700), White</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Border Radius</span>
+                        <span class="spec-value">8px</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Shadow</span>
+                        <span class="spec-value">0 4px 15px rgba(0, 217, 255, 0.3)</span>
+                    </div>
+                    
+                    <h4 style="margin: 1.5rem 0 1rem;">States</h4>
+                    <div class="spec-row">
+                        <span class="spec-label">Normal</span>
+                        <span class="spec-value">Default appearance</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Hover</span>
+                        <span class="spec-value">Slight brightness increase, lift 2px</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Active/Pressed</span>
+                        <span class="spec-value">Darker, no lift</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Disabled</span>
+                        <span class="spec-value">50% opacity, no cursor change</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Focus</span>
+                        <span class="spec-value">2px outline, 2px offset</span>
+                    </div>
+                    
+                    <h4 style="margin: 1.5rem 0 1rem;">Usage Guidelines</h4>
+                    <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                        <li>One primary button per screen maximum</li>
+                        <li>Use for most important action (Submit, Continue, Save)</li>
+                        <li>Place in prominent position (bottom right on desktop, bottom center on mobile)</li>
+                        <li>Always enabled unless form validation fails</li>
+                        <li>Provide clear, action-oriented label (not "OK" or "Done")</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz">
+            <h2>📝 Knowledge Check Quiz</h2>
+            <div style="background: rgba(0, 217, 255, 0.05); border-radius: 20px; padding: 2rem; border: 1px solid var(--dark-border);">
+                <div class="question">
+                    <strong>1. What is the minimum touch target size for mobile interfaces?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">Hint: Apple HIG recommends one size, Material Design another</p>
+                </div>
+
+                <div class="question">
+                    <strong>2. Name 3 input components and when to use each.</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">Think: Text input, dropdown, radio buttons, checkboxes, etc.</p>
+                </div>
+
+                <div class="question">
+                    <strong>3. What WCAG contrast ratio is required for normal text?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">AA standard for text under 18px</p>
+                </div>
+
+                <div class="question">
+                    <strong>4. When should you use a dropdown vs. radio buttons?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">Consider number of options and visibility</p>
+                </div>
+
+                <div class="question">
+                    <strong>5. What are the key elements of visual hierarchy?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">Think: Size, weight, color, spacing</p>
+                </div>
+
+                <div class="question">
+                    <strong>6. Name 3 advantages of using a design system.</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">Consider consistency, speed, scalability</p>
+                </div>
+
+                <div class="question">
+                    <strong>7. Why is whitespace important in GUI design?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">What does empty space accomplish?</p>
+                </div>
+
+                <div class="question">
+                    <strong>8. What devices are most common for Malaysian internet users?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">Hint: Check the statistics mentioned earlier</p>
+                </div>
+
+                <div class="question">
+                    <strong>9. How do you make interfaces keyboard-accessible?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">Think: Focus states, tab order, shortcuts</p>
+                </div>
+
+                <div class="question">
+                    <strong>10. What is a Floating Action Button (FAB) and when to use it?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray-text);">Common in mobile apps for primary actions</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Section -->
+        <section id="summary">
+            <h2>🎯 Week 7 Summary</h2>
+            <h3>Building Interfaces with Components</h3>
+            
+            <ul class="checklist">
+                <li>Hardware devices have different capabilities - choose based on task and context</li>
+                <li>Software components should match user needs and device constraints</li>
+                <li>GUI design requires attention to layout, color, typography, and spacing</li>
+                <li>Consistency across components creates professional, learnable interfaces</li>
+                <li>Accessibility isn't optional - design for all users from the start</li>
+                <li>Malaysian context: mobile-first, multilingual, varying connectivity</li>
+                <li>Design systems ensure consistency and speed up development</li>
+            </ul>
+
+            <h3 style="margin-top: 2rem;">What's Next: Week 8 Topics</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <span class="component-icon">🌐</span>
+                    <div class="component-name">Web Design Specifics</div>
+                    <p class="component-desc">Responsive design, web standards, browser compatibility</p>
+                    <span class="tag best">⭐⭐⭐ Essential</span>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">📱</span>
+                    <div class="component-name">Mobile Design</div>
+                    <p class="component-desc">Touch gestures, mobile patterns, small screens</p>
+                    <span class="tag best">⭐⭐⭐ Essential</span>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">💎</span>
+                    <div class="component-name">High-Fi Prototyping</div>
+                    <p class="component-desc">Creating realistic, interactive prototypes</p>
+                    <span class="tag best">⭐⭐⭐ Essential</span>
+                </div>
+                
+                <div class="component-card">
+                    <span class="component-icon">✨</span>
+                    <div class="component-name">Visual Polish</div>
+                    <p class="component-desc">Micro-interactions, animations, delightful details</p>
+                    <span class="tag good">⭐⭐ Important</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 2rem;">Practical Skills Gained</h3>
+            <div class="tip-box">
+                <strong>You can now:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>Select appropriate input/output devices for any design</li>
+                    <li>Choose the right software components for user tasks</li>
+                    <li>Apply GUI design principles (layout, color, typography)</li>
+                    <li>Create consistent, accessible interfaces</li>
+                    <li>Build a component library and style guide</li>
+                    <li>Design for Malaysian users with mobile-first approach</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-grid">
+            <div class="footer-section">
+                <h3>📚 Resources</h3>
+                <a href="https://developer.apple.com/design/human-interface-guidelines/" target="_blank">Apple Human Interface Guidelines</a>
+                <a href="https://material.io/design" target="_blank">Material Design (Google)</a>
+                <a href="https://www.w3.org/WAI/WCAG21/quickref/" target="_blank">WCAG Guidelines</a>
+                <a href="https://component.gallery/" target="_blank">UI Components Gallery</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>🎨 Design Tools</h3>
+                <a href="https://www.figma.com/" target="_blank">Figma (Free, Recommended)</a>
+                <a href="https://www.sketch.com/" target="_blank">Sketch</a>
+                <a href="https://www.adobe.com/products/xd.html" target="_blank">Adobe XD</a>
+                <a href="https://webaim.org/resources/contrastchecker/" target="_blank">Contrast Checker</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>📖 Learning</h3>
+                <a href="https://designsystemsrepo.com/" target="_blank">Design Systems Repository</a>
+                <a href="https://type-scale.com/" target="_blank">Typography Scale Calculator</a>
+                <a href="https://www.nngroup.com/" target="_blank">Nielsen Norman Group</a>
+                <a href="https://lawsofux.com/" target="_blank">Laws of UX</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>💬 Contact</h3>
+                <p>CS202 Human-Computer Interaction</p>
+                <p>Week 7: Hardware, Components & GUI Design</p>
+                <p style="margin-top: 1rem; color: var(--neon-blue);">Ready for high-fidelity prototyping! 🚀</p>
+            </div>
+        </div>
+        
+        <p style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--dark-border); color: var(--gray-text);">
+            © 2024 CS202 HCI Course | Building the future, one component at a time
+        </p>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+            
+            event.target.classList.add('active');
+        }
+
+        // Smooth scrolling
+        document.querySelectorAll('.nav-pill').forEach(pill => {
+            pill.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Component recommendation
+        function getComponentRecommendation() {
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            const q4 = document.querySelector('input[name="q4"]:checked');
+
+            if (!q1 || !q3 || !q4) {
+                alert('Please answer all required questions (Q1, Q3, Q4) before getting a recommendation.');
+                return;
+            }
+
+            let component = '';
+            let reasoning = '';
+
+            // Decision logic
+            if (q1.value === 'text-short') {
+                component = 'Text Input';
+                reasoning = `Use a single-line text input field. ${q4.value === 'critical' ? 'Add autocomplete to speed up entry.' : ''} Include clear labels and inline validation. On mobile, ensure keyboard type matches input (email keyboard for email fields).`;
+            } else if (q1.value === 'text-long') {
+                component = 'Textarea';
+                reasoning = 'Use a multi-line textarea for longer text content. Provide sufficient height (minimum 3-4 lines visible). Consider auto-expanding as user types. Add character counter if there\'s a limit.';
+            } else if (q1.value === 'number') {
+                component = 'Number Input with Steppers';
+                reasoning = 'Use number input with + / - buttons for easy adjustment. Prevent non-numeric entry. Set appropriate min/max values. Consider slider if selecting from a range.';
+            } else if (q1.value === 'date') {
+                component = 'Date Picker';
+                reasoning = 'Use calendar UI for date selection - prevents format errors and provides visual selection. Support keyboard input as fallback. Format: DD/MM/YYYY preferred in Malaysia.';
+            } else if (q1.value === 'single' && q2) {
+                if (q2.value === 'few') {
+                    component = 'Radio Buttons';
+                    reasoning = '2-3 options should all be visible. Radio buttons show all choices at once - no hidden options. Touch-friendly spacing on mobile (at least 8px between options).';
+                } else if (q2.value === 'several') {
+                    component = q3.value === 'mobile' ? 'Segmented Control or Radio Buttons' : 'Radio Buttons or Dropdown';
+                    reasoning = `${q3.value === 'mobile' ? 'Mobile: Segmented control for 4-7 options provides clear visual selection. Radio buttons also work well with proper spacing.' : 'Desktop: Radio buttons if space allows, dropdown if space is limited.'} All options should be visible or easily scannable.`;
+                } else if (q2.value === 'many') {
+                    component = 'Dropdown Select';
+                    reasoning = '8-20 options fit well in dropdown. More compact than radio buttons. Sort alphabetically or by frequency of use. Show current selection clearly.';
+                } else if (q2.value === 'lots') {
+                    component = 'Autocomplete / Search with Dropdown';
+                    reasoning = '20+ options are too many to scroll. Autocomplete lets users type to filter - much faster. Show recent/popular choices. Consider grouping options by category.';
+                }
+            } else if (q1.value === 'multiple' && q2) {
+                if (q2.value === 'few' || q2.value === 'several') {
+                    component = 'Checkboxes';
+                    reasoning = 'Multiple selections with 2-7 options work well as checkboxes. All options visible. Clear visual indication of selected state. Touch-friendly spacing on mobile.';
+                } else {
+                    component = 'Multi-select Dropdown or Chips';
+                    reasoning = 'Many options with multiple selections: Use multi-select dropdown or searchable chip input. Show selected items as removable chips. Allow search/filter for easier selection.';
+                }
+            } else if (q1.value === 'boolean') {
+                component = 'Toggle Switch';
+                reasoning = 'Binary on/off states work best with toggle switch - provides immediate visual feedback. Takes effect immediately (no submit button needed). Alternative: Checkbox for optional features.';
+            } else {
+                component = 'Custom Component';
+                reasoning = 'Based on your requirements, consider a custom component or combination. Review design patterns for your specific use case.';
+            }
+
+            // Display result
+            const resultBox = document.getElementById('component-result');
+            const resultText = document.getElementById('component-text');
+            
+            resultText.innerHTML = `
+                <h3 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 1rem; color: var(--neon-green);">${component}</h3>
+                <p style="font-size: 1.1rem; line-height: 1.8; margin-bottom: 1.5rem;">${reasoning}</p>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--neon-purple);">
+                    <strong style="color: var(--neon-purple);">📝 Next Steps for Assignment 2:</strong>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.75rem; line-height: 1.8;">
+                        <li>Document this component choice in your design rationale</li>
+                        <li>Specify all states (normal, hover, focus, disabled, error)</li>
+                        <li>Define exact dimensions and spacing</li>
+                        <li>Create high-fidelity mockup in Figma/design tool</li>
+                        <li>Test with users to validate the choice</li>
+                    </ul>
+                </div>
+            `;
+            
+            resultBox.classList.add('show');
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Animate rating bars on scroll
+        const observerOptions = {
+            threshold: 0.3,
+            rootMargin: '0px'
+        };
+
+        const barObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const bars = entry.target.querySelectorAll('.bar-fill');
+                    bars.forEach(bar => {
+                        bar.style.transition = 'width 1s cubic-bezier(0.4, 0, 0.2, 1)';
+                    });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.device-card').forEach(card => {
+            barObserver.observe(card);
+        });
+    </script>
+</body>
+</html>

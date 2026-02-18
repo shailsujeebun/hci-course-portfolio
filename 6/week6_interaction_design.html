@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 6: Interaction Design & Styles | CS202 HCI</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #F7931E;
+            --accent: #4ECDC4;
+            --dark: #1A1A2E;
+            --light: #FFFBF5;
+            --gray: #6C757D;
+            --success: #00D9A3;
+            --warning: #FFB800;
+            --info: #00B4D8;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.9), rgba(247, 147, 31, 0.9)),
+                        url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            padding: 4rem 2rem;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '🖱️⌨️👆🎮💬';
+            position: absolute;
+            font-size: 8rem;
+            opacity: 0.1;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            letter-spacing: 2rem;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            50% { transform: translate(-50%, -50%) translateY(-20px); }
+        }
+        
+        .hero h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+            position: relative;
+            animation: slideDown 0.8s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            font-weight: 300;
+            animation: slideUp 0.8s ease-out 0.2s both;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 6vw;
+        }
+        
+        .nav-pills {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 2rem 0;
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 3px solid var(--primary);
+            animation: slideDown 0.8s ease-out 0.4s both;
+        }
+        
+        .nav-pill {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            background: white;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-pill:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+        }
+        
+        section {
+            background: white;
+            margin: 3rem auto;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.6s ease-out both;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        section:nth-child(2) { animation-delay: 0.1s; }
+        section:nth-child(3) { animation-delay: 0.2s; }
+        section:nth-child(4) { animation-delay: 0.3s; }
+        
+        h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+        
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: var(--gradient-5);
+            border-radius: 2px;
+        }
+        
+        h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin: 2rem 0 1rem;
+        }
+        
+        .info-box, .tip-box, .warning-box {
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            border-left: 5px solid;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #e0f7ff 0%, #cfe9ff 100%);
+            border-left-color: var(--info);
+        }
+        
+        .tip-box {
+            background: linear-gradient(135deg, #d4f4dd 0%, #c1f0d0 100%);
+            border-left-color: var(--success);
+        }
+        
+        .warning-box {
+            background: linear-gradient(135deg, #fff4e6 0%, #ffe8cc 100%);
+            border-left-color: var(--warning);
+        }
+        
+        .info-box::before {
+            content: 'ℹ️';
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+        
+        .tip-box::before {
+            content: '💡';
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+        
+        .warning-box::before {
+            content: '⚠️';
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+        
+        .interaction-demo {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 3px solid #dee2e6;
+        }
+        
+        .style-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .style-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .style-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient-1);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .style-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .style-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .style-card.cli::before { background: var(--gradient-1); }
+        .style-card.menu::before { background: var(--gradient-2); }
+        .style-card.form::before { background: var(--gradient-3); }
+        .style-card.direct::before { background: var(--gradient-4); }
+        .style-card.natural::before { background: var(--gradient-5); }
+        
+        .style-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .style-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .pros-cons {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .pros { color: var(--success); }
+        .cons { color: #dc3545; }
+        
+        .interactive-selector {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 3px solid var(--accent);
+        }
+        
+        .question {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .radio-option:hover {
+            border-color: var(--primary);
+            background: #fff5f0;
+        }
+        
+        .radio-option input[type="radio"] {
+            margin-right: 0.75rem;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+        
+        .result-box.show {
+            display: block;
+        }
+        
+        .result-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+        }
+        
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .pattern-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 2px solid #dee2e6;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .pattern-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-color: var(--accent);
+        }
+        
+        .pattern-icon {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 1rem;
+        }
+        
+        .pattern-name {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 2rem 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-table th {
+            background: var(--gradient-1);
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+            text-align: left;
+        }
+        
+        .comparison-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            background: white;
+        }
+        
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .comparison-table tr:hover td {
+            background: #f8f9fa;
+        }
+        
+        .rating {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .rating.high { background: #d4f4dd; color: #0f5132; }
+        .rating.medium { background: #fff4e6; color: #997404; }
+        .rating.low { background: #ffe8e8; color: #842029; }
+        
+        .code-block {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 1.5rem;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .code-block .comment { color: #5c6370; font-style: italic; }
+        .code-block .keyword { color: #c678dd; }
+        .code-block .string { color: #98c379; }
+        .code-block .function { color: #61afef; }
+        
+        .decision-tree {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            border: 3px solid #dee2e6;
+            margin: 2rem 0;
+        }
+        
+        .tree-node {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 0.5rem;
+            position: relative;
+        }
+        
+        .tree-branch {
+            border-left: 3px solid #dee2e6;
+            margin-left: 2rem;
+            padding-left: 2rem;
+            margin-top: 1rem;
+        }
+        
+        .quiz-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 3rem;
+            border-radius: 20px;
+            margin: 3rem 0;
+        }
+        
+        .quiz-question {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+            text-align: center;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 100%;
+            margin: 0 auto 2rem;
+            text-align: left;
+        }
+        
+        .footer-section h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .footer-section a {
+            color: #adb5bd;
+            text-decoration: none;
+            display: block;
+            margin: 0.5rem 0;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+        
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid var(--success);
+            position: relative;
+            padding-left: 3rem;
+        }
+        
+        .checklist li::before {
+            content: '✅';
+            position: absolute;
+            left: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .tab-container {
+            margin: 2rem 0;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid #dee2e6;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .tab-button:hover {
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .demo-interface {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 1rem 0;
+            min-height: 200px;
+        }
+        
+        .cli-demo {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+        }
+        
+        .cli-demo .prompt::before {
+            content: '$ ';
+            color: #00ff00;
+        }
+        
+        .menu-demo {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+        
+        .menu-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .menu-item:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .form-demo input, .form-demo select {
+            width: 100%;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-demo input:focus, .form-demo select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .direct-demo {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            padding: 1rem;
+        }
+        
+        .draggable {
+            width: 100px;
+            height: 100px;
+            background: var(--gradient-4);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: move;
+            font-size: 2rem;
+            transition: transform 0.2s ease;
+        }
+        
+        .draggable:hover {
+            transform: scale(1.1);
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, #fef08a 0%, #fef08a 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 85%;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero .subtitle {
+                font-size: 1rem;
+            }
+            
+            section {
+                padding: 2rem 1.5rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .style-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-pills {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <a href="../index.html" style="position:absolute;top:20px;left:24px;color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.9rem;font-weight:500;z-index:2;transition:color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.8)'">← Course Home</a>
+        <h1>🖱️ Interaction Design & Styles</h1>
+        <p class="subtitle">Week 6: How Users Interact with Systems | CS202 HCI</p>
+    </div>
+
+    <nav class="nav-pills">
+        <a href="#principles" class="nav-pill">Design Principles</a>
+        <a href="#styles" class="nav-pill">Interaction Styles</a>
+        <a href="#choosing" class="nav-pill">Choosing Styles</a>
+        <a href="#patterns" class="nav-pill">Design Patterns</a>
+        <a href="#demos" class="nav-pill">Live Demos</a>
+        <a href="#quiz" class="nav-pill">Quiz</a>
+    </nav>
+
+    <div class="container">
+        <!-- Introduction Section -->
+        <section id="intro">
+            <h2>📚 Course Overview</h2>
+            <p style="font-size: 1.1rem; line-height: 1.8;">This week focuses on <span class="highlight">how users interact with computer systems</span>. You'll learn fundamental interaction design principles, explore different interaction styles (command-line, menus, forms, direct manipulation, natural language), understand when to use each style, and apply design patterns.</p>
+            
+            <div class="info-box">
+                <strong>Learning Objectives:</strong>
+                <ul style="margin-top: 1rem; margin-left: 1.5rem;">
+                    <li>Understand interaction design principles and theory</li>
+                    <li>Identify and apply five main interaction styles</li>
+                    <li>Choose appropriate interaction styles for different contexts</li>
+                    <li>Utilize design patterns for common interaction problems</li>
+                    <li>Create low-fidelity prototypes for Assignment 2</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 1: Interaction Design Principles -->
+        <section id="principles">
+            <h2>🎯 Part 1: Interaction Design Principles</h2>
+            
+            <h3>What is Interaction Design?</h3>
+            <p>Interaction design is about <strong>designing interactive products to support the way people communicate and interact</strong> in their everyday and working lives. It goes beyond creating interfaces – it's about creating meaningful relationships between people and the products they use.</p>
+            
+            <h3>Core Design Principles</h3>
+            <div class="pattern-grid">
+                <div class="pattern-card">
+                    <span class="pattern-icon">🔍</span>
+                    <div class="pattern-name">Discoverability</div>
+                    <p>Users can find features and understand what's possible without extensive training.</p>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">↩️</span>
+                    <div class="pattern-name">Feedback</div>
+                    <p>System responds to user actions clearly and immediately, confirming what happened.</p>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">🚧</span>
+                    <div class="pattern-name">Constraints</div>
+                    <p>Prevent errors by limiting possible actions to only valid ones.</p>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">🔄</span>
+                    <div class="pattern-name">Consistency</div>
+                    <p>Similar things work similarly across the system, reducing learning time.</p>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">🎨</span>
+                    <div class="pattern-name">Affordance</div>
+                    <p>Objects look like what they do – buttons look pressable, links look clickable.</p>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">🗺️</span>
+                    <div class="pattern-name">Mapping</div>
+                    <p>Clear relationship between controls and their effects in the real world.</p>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>💡 Tip:</strong> Provide feedback within 0.1 seconds for direct manipulation interactions to maintain the illusion of direct control. Users perceive anything faster than 100ms as instantaneous.
+            </div>
+
+            <h3>Norman's Design Principles in Action</h3>
+            <div class="interaction-demo">
+                <h4 style="margin-bottom: 1rem;">Good vs. Bad Examples</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <strong style="color: var(--success);">✅ Good: High Visibility</strong>
+                        <p style="margin-top: 0.5rem;">Search bar is prominent, clearly labeled, with icon. Users immediately see where to search.</p>
+                    </div>
+                    <div>
+                        <strong style="color: #dc3545;">❌ Bad: Hidden Features</strong>
+                        <p style="margin-top: 0.5rem;">Search requires clicking a tiny icon, then finding it in a dropdown menu. Users don't know it exists.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Warning:</strong> Don't assume users will discover hidden features. If it's important, make it visible! Studies show that features hidden behind more than 2 clicks have 80% lower usage rates.
+            </div>
+        </section>
+
+        <!-- Part 2: Interaction Styles -->
+        <section id="styles">
+            <h2>🎨 Part 2: Five Interaction Styles</h2>
+            <p style="margin-bottom: 2rem;">Different tasks and users require different interaction approaches. Here are the five fundamental interaction styles:</p>
+
+            <div class="style-comparison">
+                <div class="style-card cli">
+                    <span class="style-icon">⌨️</span>
+                    <div class="style-title">1. Command-Line Interface (CLI)</div>
+                    <p>Text-based commands typed by users to control the system.</p>
+                    <div class="pros-cons">
+                        <div class="pros"><strong>Pros:</strong> Efficient, powerful, scriptable, precise control</div>
+                        <div class="cons"><strong>Cons:</strong> Steep learning curve, not discoverable, error-prone</div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--gray);">
+                        <strong>When to use:</strong> Power users, automation tasks, server administration, when speed matters more than learnability
+                    </div>
+                    <div class="code-block" style="margin-top: 1rem; font-size: 0.8rem;">
+<span class="comment">// Example: Git commands</span>
+$ git add .
+$ git commit -m "Update feature"
+$ git push origin main
+                    </div>
+                </div>
+
+                <div class="style-card menu">
+                    <span class="style-icon">📋</span>
+                    <div class="style-title">2. Menu-Based</div>
+                    <p>Hierarchical menus presenting options to choose from.</p>
+                    <div class="pros-cons">
+                        <div class="pros"><strong>Pros:</strong> Structured, easy to learn, guides users, clear options</div>
+                        <div class="cons"><strong>Cons:</strong> Can be slow, deep nesting frustrating, many clicks</div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--gray);">
+                        <strong>When to use:</strong> Known set of options, limited choices, occasional users, kiosks, ATMs
+                    </div>
+                    <div style="margin-top: 1rem; background: #f8f9fa; padding: 0.75rem; border-radius: 8px; font-size: 0.85rem;">
+                        <div>📱 <strong>Types:</strong> Drop-down, pop-up, pie menus, ribbon menus, hamburger menus</div>
+                    </div>
+                </div>
+
+                <div class="style-card form">
+                    <span class="style-icon">📝</span>
+                    <div class="style-title">3. Form Fill-In</div>
+                    <p>Structured fields for entering specific data types.</p>
+                    <div class="pros-cons">
+                        <div class="pros"><strong>Pros:</strong> Guides users, validates input, clear structure, reduces errors</div>
+                        <div class="cons"><strong>Cons:</strong> Can be tedious, rigid, not suitable for exploration</div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--gray);">
+                        <strong>When to use:</strong> Data entry, registration, checkout, surveys, when format is known
+                    </div>
+                    <div class="tip-box" style="margin-top: 1rem; padding: 0.75rem;">
+                        <strong>Malaysian context:</strong> Auto-fill IC numbers (12 digits), phone numbers (+60), and addresses with postcode lookup for better UX.
+                    </div>
+                </div>
+
+                <div class="style-card direct">
+                    <span class="style-icon">👆</span>
+                    <div class="style-title">4. Direct Manipulation</div>
+                    <p>Visual interaction with objects – drag, drop, pinch, swipe.</p>
+                    <div class="pros-cons">
+                        <div class="pros"><strong>Pros:</strong> Intuitive, immediate feedback, easy to learn, fun, visual</div>
+                        <div class="cons"><strong>Cons:</strong> Requires graphics, not precise for all tasks, more screen space</div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--gray);">
+                        <strong>When to use:</strong> Visual tasks, continuous control, spatial relationships, touch devices
+                    </div>
+                    <div style="margin-top: 1rem; background: #e8f5e9; padding: 0.75rem; border-radius: 8px; font-size: 0.85rem;">
+                        <strong>WIMP:</strong> Windows, Icons, Menus, Pointer – the foundation of modern GUIs
+                    </div>
+                </div>
+
+                <div class="style-card natural">
+                    <span class="style-icon">💬</span>
+                    <div class="style-title">5. Natural Language</div>
+                    <p>Conversational interaction using spoken or written language.</p>
+                    <div class="pros-cons">
+                        <div class="pros"><strong>Pros:</strong> Natural, flexible, accessible, no learning curve</div>
+                        <div class="cons"><strong>Cons:</strong> Ambiguous, requires AI, language barriers, privacy concerns</div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--gray);">
+                        <strong>When to use:</strong> Complex queries, accessibility needs, hands-free situations
+                    </div>
+                    <div class="warning-box" style="margin-top: 1rem; padding: 0.75rem;">
+                        <strong>Malaysian consideration:</strong> Support multilingual (BM, English, Chinese, Tamil), handle code-switching (Manglish), consider regional accents.
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>📊 Malaysian Context:</strong> 62% of Malaysian internet users are mobile-only. This means direct manipulation and touch-friendly interfaces are crucial for reaching your full audience. Consider mobile-first design for all Malaysian applications.
+            </div>
+        </section>
+
+        <!-- Part 3: Choosing Interaction Styles -->
+        <section id="choosing">
+            <h2>🤔 Part 3: Choosing the Right Interaction Style</h2>
+            
+            <h3>Decision Factors</h3>
+            <p>Choosing the right interaction style depends on three key factors:</p>
+
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchTab('user-chars')">👥 User Characteristics</button>
+                    <button class="tab-button" onclick="switchTab('task-chars')">📋 Task Characteristics</button>
+                    <button class="tab-button" onclick="switchTab('context-chars')">🌍 Context & Constraints</button>
+                </div>
+
+                <div id="user-chars" class="tab-content active">
+                    <h4>User Characteristics Affecting Choice</h4>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Characteristic</th>
+                                <th>Impact on Design</th>
+                                <th>Recommended Style</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Expertise Level</strong><br>Novice users</td>
+                                <td>Need guidance, visual cues, clear labels</td>
+                                <td>Menu-based, Forms, Direct Manipulation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Expertise Level</strong><br>Expert users</td>
+                                <td>Want speed, shortcuts, efficiency</td>
+                                <td>CLI, Keyboard shortcuts, Hybrid</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Frequency of Use</strong><br>Daily users</td>
+                                <td>Will learn complex systems, value efficiency</td>
+                                <td>CLI + shortcuts acceptable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Frequency of Use</strong><br>Occasional users</td>
+                                <td>Need recognizable, memorable interfaces</td>
+                                <td>Direct Manipulation, Clear menus</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Physical Abilities</strong></td>
+                                <td>May have motor, vision, or hearing limitations</td>
+                                <td>Natural Language, Large touch targets, Voice</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cultural Background</strong></td>
+                                <td>Familiar patterns vary by region</td>
+                                <td>Standard patterns for region (e.g., bottom nav in Asia)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="task-chars" class="tab-content">
+                    <h4>Task Characteristics</h4>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Task Type</th>
+                                <th>Requirements</th>
+                                <th>Best Interaction Style</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Data Entry</strong></td>
+                                <td>Accurate, validated, structured input</td>
+                                <td>Forms with validation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Visual Manipulation</strong></td>
+                                <td>Spatial relationships, continuous control</td>
+                                <td>Direct Manipulation (drag-drop)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Information Retrieval</strong></td>
+                                <td>Flexible queries, browsing</td>
+                                <td>Natural Language + Search filters</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Repetitive Tasks</strong></td>
+                                <td>Fast execution, automation</td>
+                                <td>CLI + Scripts</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Exploration</strong></td>
+                                <td>Discovery, trial and error</td>
+                                <td>Direct Manipulation, Menus</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Precision Work</strong></td>
+                                <td>Exact values, no errors</td>
+                                <td>Forms with validation, CLI</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="context-chars" class="tab-content">
+                    <h4>Context & Constraints</h4>
+                    <div class="pattern-grid">
+                        <div class="pattern-card">
+                            <span class="pattern-icon">💻</span>
+                            <div class="pattern-name">Desktop/Laptop</div>
+                            <p><strong>Advantages:</strong> Large screen, keyboard + mouse, multitasking</p>
+                            <p><strong>Best for:</strong> CLI, Complex forms, Multiple windows</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">📱</span>
+                            <div class="pattern-name">Mobile Phone</div>
+                            <p><strong>Advantages:</strong> Touch input, portable, camera access</p>
+                            <p><strong>Best for:</strong> Direct Manipulation, Simple menus, Voice</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🖥️</span>
+                            <div class="pattern-name">Kiosk/Public Terminal</div>
+                            <p><strong>Advantages:</strong> Shared device, simple tasks</p>
+                            <p><strong>Best for:</strong> Menu-based, Touch interface, Limited options</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🚗</span>
+                            <div class="pattern-name">On the Move</div>
+                            <p><strong>Constraints:</strong> Attention divided, one hand, noisy</p>
+                            <p><strong>Best for:</strong> Voice commands, Large buttons, Minimal text</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Interactive Style Selector</h3>
+            <div class="interactive-selector">
+                <p style="font-size: 1.1rem; margin-bottom: 1.5rem;"><strong>Answer these questions to get a recommended interaction style for your Assignment 2:</strong></p>
+                
+                <div class="question">
+                    <div class="question-text">Q1: Who are your primary users?</div>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="power">
+                            <span>Tech-savvy power users / Developers</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="general">
+                            <span>General public, mixed abilities</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="elderly">
+                            <span>Elderly or less tech-literate</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="children">
+                            <span>Children</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">Q2: How often will they use this feature?</div>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="daily">
+                            <span>Multiple times daily</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="weekly">
+                            <span>Weekly</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="monthly">
+                            <span>Monthly or less</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">Q3: What's the primary task type?</div>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="data-entry">
+                            <span>Data entry / Forms</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="visual">
+                            <span>Visual manipulation</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="info">
+                            <span>Information retrieval / Search</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="workflow">
+                            <span>Complex workflows</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">Q4: What device?</div>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="desktop">
+                            <span>Desktop / Laptop</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="mobile">
+                            <span>Mobile phone</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="tablet">
+                            <span>Tablet</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="kiosk">
+                            <span>Kiosk / Public terminal</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">Q5: What's the context of use?</div>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q5" value="office">
+                            <span>Office, seated, focused attention</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q5" value="mobile-context">
+                            <span>On the move</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q5" value="public">
+                            <span>Public space</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q5" value="noisy">
+                            <span>Noisy environment</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="calculateRecommendation()">Get Recommendation 🎯</button>
+
+                <div id="recommendation-result" class="result-box">
+                    <div class="result-title">Your Recommended Interaction Style:</div>
+                    <div id="recommendation-text"></div>
+                </div>
+            </div>
+
+            <h3>Comparison Matrix</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Style</th>
+                        <th>Learning Curve</th>
+                        <th>Speed (Expert)</th>
+                        <th>Accuracy</th>
+                        <th>Mobile Friendly</th>
+                        <th>Malaysian Context</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>CLI</strong></td>
+                        <td><span class="rating low">Steep</span></td>
+                        <td><span class="rating high">Fast</span></td>
+                        <td><span class="rating high">High</span></td>
+                        <td><span class="rating low">Poor</span></td>
+                        <td><span class="rating low">Low</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Menu</strong></td>
+                        <td><span class="rating high">Easy</span></td>
+                        <td><span class="rating medium">Medium</span></td>
+                        <td><span class="rating high">High</span></td>
+                        <td><span class="rating high">Good</span></td>
+                        <td><span class="rating high">High</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Form</strong></td>
+                        <td><span class="rating high">Easy</span></td>
+                        <td><span class="rating low">Slow</span></td>
+                        <td><span class="rating high">High</span></td>
+                        <td><span class="rating high">Good</span></td>
+                        <td><span class="rating high">High</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Direct Manip.</strong></td>
+                        <td><span class="rating high">Easy</span></td>
+                        <td><span class="rating high">Fast</span></td>
+                        <td><span class="rating medium">Medium</span></td>
+                        <td><span class="rating high">Best</span></td>
+                        <td><span class="rating medium">Medium</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Natural Lang.</strong></td>
+                        <td><span class="rating high">Easy</span></td>
+                        <td><span class="rating medium">Medium</span></td>
+                        <td><span class="rating low">Low</span></td>
+                        <td><span class="rating high">Best</span></td>
+                        <td><span class="rating medium">Medium*</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="info-box">
+                <strong>*Natural Language in Malaysian Context:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>Multilingual support needed (Bahasa Malaysia, English, Chinese dialects, Tamil)</li>
+                    <li>Code-switching common (Manglish: "Can you tolong check ah?")</li>
+                    <li>Regional accents vary significantly</li>
+                    <li>Text may be preferred over voice in public spaces (cultural norms)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 4: Design Patterns -->
+        <section id="patterns">
+            <h2>🧩 Part 4: Interaction Design Patterns</h2>
+            
+            <h3>What are Design Patterns?</h3>
+            <p>Design patterns are <span class="highlight">proven solutions to recurring design problems</span>. They're like blueprints that you can customize to solve a particular design problem in your application.</p>
+
+            <div class="tip-box">
+                <strong>💡 Benefits of Using Design Patterns:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li><strong>Proven solutions</strong> – Already tested with real users</li>
+                    <li><strong>Reduced learning curve</strong> – Users already know how they work</li>
+                    <li><strong>Consistency</strong> – Creates familiar experiences</li>
+                    <li><strong>Faster development</strong> – Don't reinvent the wheel</li>
+                </ul>
+            </div>
+
+            <h3>Common Interaction Patterns</h3>
+            
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchTab('nav-patterns')">🧭 Navigation</button>
+                    <button class="tab-button" onclick="switchTab('input-patterns')">⌨️ Input</button>
+                    <button class="tab-button" onclick="switchTab('feedback-patterns')">💬 Feedback</button>
+                    <button class="tab-button" onclick="switchTab('display-patterns')">📊 Data Display</button>
+                </div>
+
+                <div id="nav-patterns" class="tab-content active">
+                    <h4>Navigation Patterns</h4>
+                    <div class="pattern-grid">
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🍞</span>
+                            <div class="pattern-name">Breadcrumbs</div>
+                            <p><strong>Use when:</strong> Deep hierarchy, users need to backtrack</p>
+                            <p><strong>Example:</strong> Home > Electronics > Phones > Samsung</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">📑</span>
+                            <div class="pattern-name">Tab Navigation</div>
+                            <p><strong>Use when:</strong> 3-7 related sections, frequent switching</p>
+                            <p><strong>Example:</strong> Profile | Posts | Friends | Photos</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🍔</span>
+                            <div class="pattern-name">Hamburger Menu</div>
+                            <p><strong>Use when:</strong> Mobile, many options, space limited</p>
+                            <p><strong>Caution:</strong> Can hide important features</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🔢</span>
+                            <div class="pattern-name">Wizard/Stepper</div>
+                            <p><strong>Use when:</strong> Multi-step process, linear flow</p>
+                            <p><strong>Example:</strong> Checkout: Cart → Shipping → Payment → Confirm</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">📍</span>
+                            <div class="pattern-name">Bottom Navigation</div>
+                            <p><strong>Use when:</strong> Mobile app, 3-5 main sections</p>
+                            <p><strong>Popular in Asia:</strong> Grab, Shopee, WhatsApp</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🎠</span>
+                            <div class="pattern-name">Carousel</div>
+                            <p><strong>Use when:</strong> Showcasing multiple items, limited space</p>
+                            <p><strong>Caution:</strong> Users often miss content beyond first slide</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="input-patterns" class="tab-content">
+                    <h4>Input Patterns</h4>
+                    <div class="pattern-grid">
+                        <div class="pattern-card">
+                            <span class="pattern-icon">✨</span>
+                            <div class="pattern-name">Auto-complete</div>
+                            <p><strong>Use when:</strong> Large list of options, common entries</p>
+                            <p><strong>Example:</strong> Address fields, search suggestions</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🔍</span>
+                            <div class="pattern-name">Type-ahead Search</div>
+                            <p><strong>Use when:</strong> Real-time search, instant results</p>
+                            <p><strong>Example:</strong> Google search, product search</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">📅</span>
+                            <div class="pattern-name">Date Picker</div>
+                            <p><strong>Use when:</strong> Date selection, prevent format errors</p>
+                            <p><strong>Malaysian format:</strong> DD/MM/YYYY preferred</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">📤</span>
+                            <div class="pattern-name">Drag-Drop Upload</div>
+                            <p><strong>Use when:</strong> File upload, visual feedback needed</p>
+                            <p><strong>Fallback:</strong> Always provide click-to-upload option</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">☑️</span>
+                            <div class="pattern-name">Multi-select</div>
+                            <p><strong>Use when:</strong> Multiple selections allowed</p>
+                            <p><strong>Options:</strong> Checkboxes, tag input, chips</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">💭</span>
+                            <div class="pattern-name">Input Hints</div>
+                            <p><strong>Use when:</strong> Format unclear, examples help</p>
+                            <p><strong>Example:</strong> "e.g., +60123456789"</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="feedback-patterns" class="tab-content">
+                    <h4>Feedback Patterns</h4>
+                    <div class="pattern-grid">
+                        <div class="pattern-card">
+                            <span class="pattern-icon">⏳</span>
+                            <div class="pattern-name">Loading Spinner</div>
+                            <p><strong>Use when:</strong> Short wait (< 10 seconds)</p>
+                            <p><strong>Tip:</strong> Animate to show system is working</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">📊</span>
+                            <div class="pattern-name">Progress Bar</div>
+                            <p><strong>Use when:</strong> Long process, known duration</p>
+                            <p><strong>Example:</strong> File upload, installation</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🔔</span>
+                            <div class="pattern-name">Toast Notification</div>
+                            <p><strong>Use when:</strong> Brief confirmation, non-critical</p>
+                            <p><strong>Auto-dismiss:</strong> 3-5 seconds</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">✅</span>
+                            <div class="pattern-name">Inline Validation</div>
+                            <p><strong>Use when:</strong> Form input, real-time feedback</p>
+                            <p><strong>Timing:</strong> Validate on blur, not on every keystroke</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🎉</span>
+                            <div class="pattern-name">Success Confirmation</div>
+                            <p><strong>Use when:</strong> Important action completed</p>
+                            <p><strong>Include:</strong> Clear message + next steps</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">❌</span>
+                            <div class="pattern-name">Error Messages</div>
+                            <p><strong>Use when:</strong> Something goes wrong</p>
+                            <p><strong>Must include:</strong> What happened + how to fix</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="display-patterns" class="tab-content">
+                    <h4>Data Display Patterns</h4>
+                    <div class="pattern-grid">
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🎴</span>
+                            <div class="pattern-name">Card Layout</div>
+                            <p><strong>Use when:</strong> Mixed content types, visual browsing</p>
+                            <p><strong>Example:</strong> Product listings, social media posts</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">♾️</span>
+                            <div class="pattern-name">Infinite Scroll</div>
+                            <p><strong>Use when:</strong> Continuous browsing, social feeds</p>
+                            <p><strong>Caution:</strong> Users can't reach footer</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">📄</span>
+                            <div class="pattern-name">Pagination</div>
+                            <p><strong>Use when:</strong> Large datasets, users need to find specific items</p>
+                            <p><strong>Best for:</strong> Search results, tables</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">🪟</span>
+                            <div class="pattern-name">Modal Dialog</div>
+                            <p><strong>Use when:</strong> Focus needed, decision required</p>
+                            <p><strong>Caution:</strong> Interrupts flow, use sparingly</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">📋</span>
+                            <div class="pattern-name">Accordion</div>
+                            <p><strong>Use when:</strong> Long content, progressive disclosure</p>
+                            <p><strong>Example:</strong> FAQs, feature lists</p>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <span class="pattern-icon">📈</span>
+                            <div class="pattern-name">Data Tables</div>
+                            <p><strong>Use when:</strong> Comparing data, sorting needed</p>
+                            <p><strong>Features:</strong> Sort, filter, search, export</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ When to Innovate vs. Use Standard Patterns:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li><strong>Use standard patterns</strong> for common tasks (navigation, forms, feedback)</li>
+                    <li><strong>Innovate</strong> only when standard patterns don't meet unique needs</li>
+                    <li><strong>Always test</strong> novel interactions with real users before launch</li>
+                    <li><strong>Don't make users think</strong> for basic functionality</li>
+                </ul>
+            </div>
+
+            <h3>Pattern Resources</h3>
+            <div class="pattern-grid">
+                <div class="pattern-card">
+                    <span class="pattern-icon">🌐</span>
+                    <div class="pattern-name">UI Patterns</div>
+                    <p>Comprehensive pattern library</p>
+                    <a href="https://ui-patterns.com/" target="_blank" style="color: var(--primary); font-weight: 600;">ui-patterns.com →</a>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">📱</span>
+                    <div class="pattern-name">Mobile Patterns</div>
+                    <p>iOS and Android examples</p>
+                    <a href="https://pttrns.com/" target="_blank" style="color: var(--primary); font-weight: 600;">pttrns.com →</a>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">🍎</span>
+                    <div class="pattern-name">Apple HIG</div>
+                    <p>iOS design guidelines</p>
+                    <a href="https://developer.apple.com/design/human-interface-guidelines/" target="_blank" style="color: var(--primary); font-weight: 600;">Apple HIG →</a>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">🎨</span>
+                    <div class="pattern-name">Material Design</div>
+                    <p>Google's design system</p>
+                    <a href="https://material.io/design/interaction/" target="_blank" style="color: var(--primary); font-weight: 600;">material.io →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Demos Section -->
+        <section id="demos">
+            <h2>🎮 Part 5: Live Interaction Demos</h2>
+            <p style="margin-bottom: 2rem;">Experience each interaction style by completing the same task in different ways:</p>
+
+            <h3>Task: Search and Book a Flight KUL → SIN</h3>
+
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchTab('demo-cli')">⌨️ CLI</button>
+                    <button class="tab-button" onclick="switchTab('demo-menu')">📋 Menu</button>
+                    <button class="tab-button" onclick="switchTab('demo-form')">📝 Form</button>
+                    <button class="tab-button" onclick="switchTab('demo-direct')">👆 Direct</button>
+                    <button class="tab-button" onclick="switchTab('demo-natural')">💬 Natural</button>
+                </div>
+
+                <div id="demo-cli" class="tab-content active">
+                    <h4>Command-Line Interface</h4>
+                    <div class="cli-demo">
+                        <div class="prompt">search_flights --from KUL --to SIN --date 2024-12-15</div>
+                        <div style="margin: 1rem 0; color: #ffa500;">Searching flights...</div>
+                        <div style="color: #00ffff;">Found 12 flights</div>
+                        <div style="margin-left: 1rem; margin-top: 0.5rem;">
+                            <div>FL123 | 08:00 - 09:15 | RM299</div>
+                            <div>FL456 | 10:30 - 11:45 | RM349</div>
+                            <div>FL789 | 14:00 - 15:15 | RM289</div>
+                        </div>
+                        <div class="prompt" style="margin-top: 1rem;">book_flight --id FL789 --passenger "Ahmad Ali"</div>
+                        <div style="color: #00ff00; margin-top: 0.5rem;">✓ Flight booked successfully</div>
+                    </div>
+                    <div class="pros-cons" style="margin-top: 1rem;">
+                        <div class="pros">✅ Fast for experts, scriptable, precise</div>
+                        <div class="cons">❌ Must remember commands, error-prone typing</div>
+                    </div>
+                </div>
+
+                <div id="demo-menu" class="tab-content">
+                    <h4>Menu-Based Interface</h4>
+                    <div class="demo-interface">
+                        <div class="menu-demo">
+                            <div class="menu-item">1. Search Flights →</div>
+                            <div class="menu-item">2. View Bookings</div>
+                            <div class="menu-item">3. Cancel Booking</div>
+                            <div class="menu-item">4. Exit</div>
+                        </div>
+                        <div style="margin-top: 1rem; padding: 1rem; background: #e9ecef; border-radius: 8px;">
+                            <strong>After selecting "1. Search Flights":</strong>
+                            <div style="margin-top: 0.5rem;">→ From? → [Select from list of cities]</div>
+                            <div>→ To? → [Select from list of cities]</div>
+                            <div>→ Date? → [Calendar selection]</div>
+                            <div>→ [View Results]</div>
+                        </div>
+                    </div>
+                    <div class="pros-cons">
+                        <div class="pros">✅ Structured, guides users, clear options</div>
+                        <div class="cons">❌ Many steps, not visual, can be slow</div>
+                    </div>
+                </div>
+
+                <div id="demo-form" class="tab-content">
+                    <h4>Form Fill-In</h4>
+                    <div class="demo-interface">
+                        <div class="form-demo">
+                            <label><strong>From:</strong></label>
+                            <select>
+                                <option>Kuala Lumpur (KUL)</option>
+                                <option>Singapore (SIN)</option>
+                                <option>Bangkok (BKK)</option>
+                            </select>
+                            
+                            <label style="margin-top: 1rem;"><strong>To:</strong></label>
+                            <select>
+                                <option>Singapore (SIN)</option>
+                                <option>Kuala Lumpur (KUL)</option>
+                                <option>Jakarta (CGK)</option>
+                            </select>
+                            
+                            <label style="margin-top: 1rem;"><strong>Date:</strong></label>
+                            <input type="date" value="2024-12-15">
+                            
+                            <label style="margin-top: 1rem;"><strong>Passengers:</strong></label>
+                            <select>
+                                <option>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                                <option>4</option>
+                            </select>
+                            
+                            <button class="btn" style="margin-top: 1.5rem; width: 100%;">Search Flights 🔍</button>
+                        </div>
+                    </div>
+                    <div class="pros-cons">
+                        <div class="pros">✅ Clear fields, validation, structured</div>
+                        <div class="cons">❌ Rigid, can be tedious for complex data</div>
+                    </div>
+                </div>
+
+                <div id="demo-direct" class="tab-content">
+                    <h4>Direct Manipulation</h4>
+                    <div class="demo-interface" style="background: linear-gradient(135deg, #e0f7ff 0%, #f0f4ff 100%); text-align: center; padding: 3rem 1rem;">
+                        <p><strong>🗺️ Visual Map Interface</strong></p>
+                        <div style="margin: 2rem 0;">
+                            <div style="display: inline-block; padding: 1rem 2rem; background: var(--primary); color: white; border-radius: 50%; margin: 0 3rem;">
+                                📍 KUL
+                            </div>
+                            <div style="display: inline-block; padding: 1rem 2rem; background: var(--accent); color: white; border-radius: 50%; margin: 0 3rem;">
+                                📍 SIN
+                            </div>
+                        </div>
+                        <p style="margin: 1.5rem 0;">✈️ Drag pins to select cities</p>
+                        <p>🗓️ Slide timeline for dates</p>
+                        <p>👆 Tap flight paths to see details</p>
+                        <p style="margin-top: 1.5rem; color: var(--gray);"><em>Visual comparison of prices, times, and airlines</em></p>
+                    </div>
+                    <div class="pros-cons">
+                        <div class="pros">✅ Intuitive, visual, immediate feedback, fun</div>
+                        <div class="cons">❌ Requires more screen space, less precise</div>
+                    </div>
+                </div>
+
+                <div id="demo-natural" class="tab-content">
+                    <h4>Natural Language</h4>
+                    <div class="demo-interface" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="background: #e3f2fd; padding: 1rem; border-radius: 8px; align-self: flex-start; max-width: 70%;">
+                            <strong>You:</strong> Find me flights from Kuala Lumpur to Singapore on December 15
+                        </div>
+                        <div style="background: #f0f4c3; padding: 1rem; border-radius: 8px; align-self: flex-end; max-width: 70%;">
+                            <strong>Assistant:</strong> I found 12 flights on December 15 from KUL to SIN. The cheapest is RM289 at 2:00 PM. Would you like to see all options?
+                        </div>
+                        <div style="background: #e3f2fd; padding: 1rem; border-radius: 8px; align-self: flex-start; max-width: 70%;">
+                            <strong>You:</strong> Show me morning flights
+                        </div>
+                        <div style="background: #f0f4c3; padding: 1rem; border-radius: 8px; align-self: flex-end; max-width: 70%;">
+                            <strong>Assistant:</strong> Here are morning flights: 8:00 AM (RM299), 10:30 AM (RM349). Which would you prefer?
+                        </div>
+                    </div>
+                    <div class="pros-cons">
+                        <div class="pros">✅ Natural, accessible, conversational</div>
+                        <div class="cons">❌ Ambiguity, language barriers, requires AI</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-top: 2rem;">
+                <strong>💡 Key Insight:</strong> The same task can be accomplished in multiple ways! The best interaction style depends on your users, their context, and the device they're using. Power users might prefer CLI, while tourists at a kiosk need visual, menu-based interfaces.
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz">
+            <h2>📝 Knowledge Check Quiz</h2>
+            <div class="quiz-section">
+                <div class="quiz-question">
+                    <strong>1. Name and describe three interaction styles.</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">Think about: CLI, Menu-based, Form fill-in, Direct manipulation, Natural language</p>
+                </div>
+
+                <div class="quiz-question">
+                    <strong>2. When is direct manipulation most appropriate?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">Consider: User type, task type, device, context</p>
+                </div>
+
+                <div class="quiz-question">
+                    <strong>3. Why might CLI be better than GUI for some tasks?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">Hint: Think about speed, automation, precision</p>
+                </div>
+
+                <div class="quiz-question">
+                    <strong>4. What are the pros and cons of natural language interfaces?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">Consider: Learnability vs. accuracy, accessibility vs. ambiguity</p>
+                </div>
+
+                <div class="quiz-question">
+                    <strong>5. What is a design pattern? Give two examples.</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">Think about: Navigation patterns, input patterns, feedback patterns</p>
+                </div>
+
+                <div class="quiz-question">
+                    <strong>6. How does device type affect interaction design?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">Compare: Desktop vs. mobile vs. kiosk</p>
+                </div>
+
+                <div class="quiz-question">
+                    <strong>7. What is progressive disclosure?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">Hint: Showing information gradually</p>
+                </div>
+
+                <div class="quiz-question">
+                    <strong>8. Why use hybrid interaction approaches?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">Think about: Supporting different user expertise levels</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary and Next Steps -->
+        <section id="summary">
+            <h2>🎯 Week 6 Summary</h2>
+            <h3>Key Takeaways: Designing How Users Interact</h3>
+            
+            <ul class="checklist">
+                <li>Interaction design determines HOW users accomplish goals with your system</li>
+                <li>Five main interaction styles: CLI, Menu, Form, Direct Manipulation, Natural Language</li>
+                <li>Choose interaction style based on users, tasks, and context</li>
+                <li>Design patterns provide proven solutions to common problems</li>
+                <li>Malaysian users prefer mobile-first, familiar patterns (62% mobile-only)</li>
+                <li>Low-fidelity prototypes help explore interactions quickly and cheaply</li>
+                <li>Test interaction designs with real users early and often</li>
+            </ul>
+
+            <h3 style="margin-top: 2rem;">What's Next: Week 7 Topics</h3>
+            <div class="pattern-grid">
+                <div class="pattern-card">
+                    <span class="pattern-icon">🖱️</span>
+                    <div class="pattern-name">Interaction Devices</div>
+                    <p>Mouse, touch, keyboard, voice – choosing input methods</p>
+                    <span class="rating high">⭐⭐⭐ Essential</span>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">🧩</span>
+                    <div class="pattern-name">UI Components</div>
+                    <p>Buttons, dropdowns, sliders – picking the right widgets</p>
+                    <span class="rating high">⭐⭐⭐ Essential</span>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">🎨</span>
+                    <div class="pattern-name">GUI Design</div>
+                    <p>Layout, color, typography for graphical interfaces</p>
+                    <span class="rating high">⭐⭐⭐ Essential</span>
+                </div>
+                
+                <div class="pattern-card">
+                    <span class="pattern-icon">📱</span>
+                    <div class="pattern-name">Mobile Design</div>
+                    <p>Touch interactions, screen sizes, mobile contexts</p>
+                    <span class="rating high">⭐⭐⭐ Essential</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 2rem;">Preparation for Next Week</h3>
+            <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                <li>Refine low-fidelity prototypes based on feedback</li>
+                <li>Research interaction devices for your system</li>
+                <li>List all UI components you'll need (buttons, forms, etc.)</li>
+                <li>Start thinking about visual design (colors, layout)</li>
+                <li>Bring prototype sketches to class</li>
+                <li>Read: GUI Design and Web Design chapters (textbook)</li>
+            </ul>
+
+            <div class="tip-box" style="margin-top: 2rem;">
+                <strong>✅ Practical Skill Gained:</strong>
+                <p style="margin-top: 0.5rem;">You can now:</p>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>Analyze tasks and choose appropriate interaction styles</li>
+                    <li>Apply design patterns correctly</li>
+                    <li>Create low-fidelity prototypes</li>
+                    <li>Justify interaction design decisions with rationale</li>
+                    <li>Consider context (device, user, culture) in design</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-grid">
+            <div class="footer-section">
+                <h3>📚 Resources</h3>
+                <a href="https://www.interaction-design.org/" target="_blank">Interaction Design Foundation</a>
+                <a href="https://ui-patterns.com/" target="_blank">UI Patterns Library</a>
+                <a href="https://pttrns.com/" target="_blank">Mobile Design Patterns</a>
+                <a href="https://www.nngroup.com/" target="_blank">Nielsen Norman Group</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>🎨 Design Systems</h3>
+                <a href="https://developer.apple.com/design/human-interface-guidelines/" target="_blank">Apple Human Interface Guidelines</a>
+                <a href="https://material.io/design/interaction/" target="_blank">Material Design (Google)</a>
+                <a href="https://www.microsoft.com/design/fluent/" target="_blank">Fluent Design (Microsoft)</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>🛠️ Tools</h3>
+                <a href="https://www.figma.com/" target="_blank">Figma (Prototyping)</a>
+                <a href="https://balsamiq.com/" target="_blank">Balsamiq (Wireframing)</a>
+                <a href="https://www.sketch.com/" target="_blank">Sketch (Design)</a>
+                <a href="https://www.invisionapp.com/" target="_blank">InVision (Collaboration)</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>💬 Contact</h3>
+                <p>CS202 Human-Computer Interaction</p>
+                <p>Week 6: Interaction Design & Styles</p>
+                <p style="margin-top: 1rem; color: var(--primary);">Ready for Assignment 2 prototyping! 🚀</p>
+            </div>
+        </div>
+        
+        <p style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            © 2024 CS202 HCI Course | Created for undergraduate Computer Science students
+        </p>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        function switchTab(tabId) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected tab
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+            
+            // Highlight active button
+            event.target.classList.add('active');
+        }
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('.nav-pill').forEach(pill => {
+            pill.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Interactive style selector recommendation
+        function calculateRecommendation() {
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            const q5 = document.querySelector('input[name="q5"]:checked');
+
+            if (!q1 || !q2 || !q3 || !q4 || !q5) {
+                alert('Please answer all questions before getting a recommendation.');
+                return;
+            }
+
+            let recommendation = '';
+            let style = '';
+
+            // Simple decision logic
+            if (q1.value === 'power' && q2.value === 'daily') {
+                style = 'Command-Line Interface (CLI) + Keyboard Shortcuts';
+                recommendation = 'Your users are tech-savvy and use the system frequently. CLI will provide the speed and efficiency they need. Consider adding keyboard shortcuts for common tasks.';
+            } else if (q3.value === 'visual' && q4.value === 'mobile') {
+                style = 'Direct Manipulation';
+                recommendation = 'Visual tasks on mobile devices are perfect for direct manipulation. Use drag-and-drop, pinch-to-zoom, and swipe gestures for an intuitive touch experience.';
+            } else if (q3.value === 'data-entry') {
+                style = 'Form Fill-In with Smart Features';
+                recommendation = 'Data entry tasks benefit from structured forms. Add auto-complete, inline validation, and smart defaults to reduce user effort and errors.';
+            } else if (q1.value === 'general' && q2.value === 'monthly') {
+                style = 'Menu-Based + Direct Manipulation (Hybrid)';
+                recommendation = 'General public who use infrequently need guidance. Clear menus provide structure, while visual elements make it more engaging and easier to remember.';
+            } else if (q4.value === 'mobile' && q5.value === 'mobile-context') {
+                style = 'Direct Manipulation + Voice (Hybrid)';
+                recommendation = 'Mobile users on the move benefit from touch-friendly interfaces with voice command options for hands-free operation in certain situations.';
+            } else if (q3.value === 'info' || q3.value === 'workflow') {
+                style = 'Natural Language + Filters (Hybrid)';
+                recommendation = 'Complex information retrieval benefits from conversational search combined with visual filters. Users can ask questions naturally while having structured options for refinement.';
+            } else {
+                style = 'Hybrid Approach: Menu + Direct Manipulation';
+                recommendation = 'Based on your mixed requirements, a hybrid approach works best. Provide menu-based navigation for structure with direct manipulation where appropriate. Include progressive disclosure to serve both novice and expert users.';
+            }
+
+            // Show result
+            const resultBox = document.getElementById('recommendation-result');
+            const resultText = document.getElementById('recommendation-text');
+            
+            resultText.innerHTML = `
+                <h3 style="font-family: 'DM Serif Display', serif; margin-bottom: 1rem;">${style}</h3>
+                <p style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 1rem;">${recommendation}</p>
+                <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 10px; margin-top: 1.5rem;">
+                    <strong>📝 Next Steps for Assignment 2:</strong>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                        <li>Document this recommendation in your design rationale</li>
+                        <li>Create low-fidelity prototypes using this interaction style</li>
+                        <li>Test with at least 3 potential users</li>
+                        <li>Iterate based on feedback</li>
+                    </ul>
+                </div>
+            `;
+            
+            resultBox.classList.add('show');
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>

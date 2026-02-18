@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 8: Web, Mobile & Prototyping | CS202 HCI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --secondary: #8B5CF6;
+            --accent: #EC4899;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --info: #3B82F6;
+            --bg-light: #F8FAFC;
+            --bg-white: #FFFFFF;
+            --text-dark: #1E293B;
+            --text-gray: #64748B;
+            --border: #E2E8F0;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        
+        /* Decorative background elements */
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            z-index: -1;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        body::before {
+            width: 600px;
+            height: 600px;
+            background: var(--gradient-1);
+            top: -300px;
+            right: -300px;
+        }
+        
+        body::after {
+            width: 800px;
+            height: 800px;
+            background: var(--gradient-3);
+            bottom: -400px;
+            left: -400px;
+            animation-delay: -10s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 5rem 2rem 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            color: white;
+        }
+        
+        .hero::before {
+            content: '🌐📱💻';
+            position: absolute;
+            font-size: 12rem;
+            opacity: 0.1;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            letter-spacing: 4rem;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+            animation: slideDown 0.8s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            font-weight: 400;
+            animation: fadeIn 0.8s ease-out 0.3s both;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .nav-container {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-pills {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 1rem 2rem;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .nav-pill {
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            background: white;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.2);
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+        
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 6vw;
+        }
+        
+        section {
+            background: white;
+            margin: 2rem auto;
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 15px rgba(0, 0, 0, 0.03);
+            animation: fadeInUp 0.6s ease-out both;
+            border: 1px solid var(--border);
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+        
+        h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 2.5rem 0 1.5rem;
+        }
+        
+        h4 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 1.5rem 0 1rem;
+        }
+        
+        .info-box, .tip-box, .warning-box {
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin: 2rem 0;
+            border-left: 4px solid;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+            border-left-color: var(--info);
+        }
+        
+        .tip-box {
+            background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+            border-left-color: var(--success);
+        }
+        
+        .warning-box {
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+            border-left-color: var(--warning);
+        }
+        
+        .info-box::before { content: 'ℹ️'; }
+        .tip-box::before { content: '💡'; }
+        .warning-box::before { content: '⚠️'; }
+        
+        .info-box::before,
+        .tip-box::before,
+        .warning-box::before {
+            position: absolute;
+            right: 1.5rem;
+            top: 1.5rem;
+            font-size: 1.5rem;
+            opacity: 0.4;
+        }
+        
+        .device-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .device-mockup {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .device-mockup:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.15);
+            border-color: var(--primary);
+        }
+        
+        .device-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .device-icon {
+            font-size: 3rem;
+        }
+        
+        .device-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        
+        .mockup-screen {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-height: 300px;
+            border: 2px solid var(--border);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+        
+        .gesture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .gesture-card {
+            background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .gesture-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            border-color: var(--secondary);
+        }
+        
+        .gesture-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+            text-align: center;
+        }
+        
+        .gesture-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .gesture-desc {
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+        
+        .responsive-demo {
+            background: var(--bg-light);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid var(--border);
+        }
+        
+        .viewport-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .viewport-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        .viewport-btn:hover,
+        .viewport-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        
+        .viewport-display {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 3px solid var(--border);
+            margin: 0 auto;
+            transition: all 0.5s ease;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .viewport-display.mobile {
+            max-width: 375px;
+        }
+        
+        .viewport-display.tablet {
+            max-width: 768px;
+        }
+        
+        .viewport-display.desktop {
+            max-width: 100%;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 2rem 0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .comparison-table th {
+            background: var(--gradient-1);
+            color: white;
+            padding: 1.25rem;
+            font-weight: 700;
+            text-align: left;
+            border: none;
+        }
+        
+        .comparison-table td {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            background: white;
+        }
+        
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .comparison-table tr:hover td {
+            background: var(--bg-light);
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0.25rem;
+        }
+        
+        .tag.web {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+        
+        .tag.mobile {
+            background: #FCE7F3;
+            color: #9F1239;
+        }
+        
+        .tag.both {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        
+        .tag.ios {
+            background: #F3F4F6;
+            color: #1F2937;
+        }
+        
+        .tag.android {
+            background: #D1FAE5;
+            color: #14532D;
+        }
+        
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 1rem;
+            margin: 0.75rem 0;
+            background: var(--bg-light);
+            border-radius: 12px;
+            border-left: 4px solid var(--success);
+            position: relative;
+            padding-left: 3rem;
+        }
+        
+        .checklist li::before {
+            content: '✅';
+            position: absolute;
+            left: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .prototype-tutorial {
+            background: linear-gradient(135deg, #F9FAFB 0%, #F3F4F6 100%);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            border: 2px solid var(--border);
+        }
+        
+        .tutorial-step {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 700;
+            margin-right: 1rem;
+        }
+        
+        .step-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            background: var(--gradient-1);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .tab-container {
+            margin: 2rem 0;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-gray);
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .tab-button:hover {
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .code-block {
+            background: #1E293B;
+            color: #E2E8F0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            margin: 1.5rem 0;
+            border: 1px solid #334155;
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, #FEF3C7 0%, #FDE68A 100%);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: var(--gradient-1);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.2);
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .footer {
+            background: var(--text-dark);
+            color: white;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 100%;
+            margin: 0 auto 2rem;
+        }
+        
+        .footer-section h3 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .footer-section a {
+            color: var(--text-gray);
+            text-decoration: none;
+            display: block;
+            margin: 0.5rem 0;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            section {
+                padding: 2rem 1.5rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .device-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <a href="../index.html" style="position:absolute;top:20px;left:24px;color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.9rem;font-weight:500;z-index:2;transition:color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.8)'">← Course Home</a>
+        <div class="hero-badge">WEEK 8 - FINAL DESIGN PHASE</div>
+        <h1>Web, Mobile & Prototyping</h1>
+        <p class="subtitle">Platform-Specific Design and Prototype Refinement | CS202 HCI</p>
+    </div>
+
+    <nav class="nav-container">
+        <div class="nav-pills">
+            <a href="#web" class="nav-pill">🌐 Web Design</a>
+            <a href="#mobile" class="nav-pill">📱 Mobile Design</a>
+            <a href="#prototype" class="nav-pill">✨ Prototyping</a>
+            <a href="#tools" class="nav-pill">🛠️ Tools & Tips</a>
+            <a href="#quiz" class="nav-pill">📝 Quiz</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Introduction -->
+        <section id="intro">
+            <h2>📚 Course Overview</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 2rem;">This week focuses on <span class="highlight">platform-specific design</span> considerations for web and mobile interfaces, along with creating high-fidelity interactive prototypes. You'll learn responsive web design, mobile interaction patterns, and how to create realistic prototypes that simulate your final product.</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">62%</span>
+                    <span class="stat-label">Malaysians use mobile primarily</span>
+                </div>
+                
+                <div class="stat-card" style="background: var(--gradient-2);">
+                    <span class="stat-number">4+</span>
+                    <span class="stat-label">Hours daily on mobile</span>
+                </div>
+                
+                <div class="stat-card" style="background: var(--gradient-3);">
+                    <span class="stat-number">44px</span>
+                    <span class="stat-label">Minimum touch target</span>
+                </div>
+                
+                <div class="stat-card" style="background: var(--gradient-4);">
+                    <span class="stat-number">100%</span>
+                    <span class="stat-label">Responsive design expected</span>
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <strong>Learning Objectives:</strong>
+                <ul style="margin-top: 1rem; margin-left: 1.5rem; line-height: 2;">
+                    <li>Master responsive web design principles and implementation</li>
+                    <li>Design mobile-first, touch-friendly interfaces</li>
+                    <li>Apply platform-specific patterns (iOS vs Android, Web vs Mobile)</li>
+                    <li>Create high-fidelity interactive prototypes in Figma</li>
+                    <li>Design all states (loading, error, empty, success)</li>
+                    <li>Complete Assignment 2 prototypes ready for presentation</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 1: Web Design -->
+        <section id="web">
+            <h2>🌐 Part 1: Designing for the Web</h2>
+            
+            <h3>Responsive Web Design</h3>
+            <p style="margin-bottom: 2rem;">Responsive design ensures your interface adapts gracefully to any screen size. It's not optional—it's expected!</p>
+
+            <div class="info-box">
+                <strong>Three Core Principles of Responsive Design:</strong>
+                <ol style="margin-left: 1.5rem; margin-top: 1rem; line-height: 2;">
+                    <li><strong>Fluid Grids:</strong> Use percentage-based layouts instead of fixed pixels</li>
+                    <li><strong>Flexible Images:</strong> Images scale with their container (max-width: 100%)</li>
+                    <li><strong>Media Queries:</strong> Apply different CSS based on screen size</li>
+                </ol>
+            </div>
+
+            <h3>Interactive Responsive Demo</h3>
+            <div class="responsive-demo">
+                <div class="viewport-controls">
+                    <button class="viewport-btn active" onclick="setViewport('mobile')">📱 Mobile (375px)</button>
+                    <button class="viewport-btn" onclick="setViewport('tablet')">📱 Tablet (768px)</button>
+                    <button class="viewport-btn" onclick="setViewport('desktop')">💻 Desktop (1280px)</button>
+                </div>
+                
+                <div id="viewport-display" class="viewport-display mobile">
+                    <div style="background: #667eea; color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <div id="nav-demo" style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 1.5rem;">☰</span>
+                            <strong>Logo</strong>
+                            <span>🔍</span>
+                        </div>
+                    </div>
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <div id="content-demo">
+                            <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 2px solid var(--border);">
+                                <strong>Content Block 1</strong>
+                            </div>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 2px solid var(--border);">
+                                <strong>Content Block 2</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <button style="width: 100%; padding: 1rem; background: var(--success); color: white; border: none; border-radius: 8px; font-weight: 700;">
+                        Full Width Button
+                    </button>
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding: 1rem; background: white; border-radius: 12px; border: 2px solid var(--border);">
+                    <strong>Current Viewport:</strong> <span id="viewport-size">Mobile (375px)</span><br>
+                    <strong>Layout Changes:</strong> <span id="layout-changes">Single column, hamburger menu, stacked elements</span>
+                </div>
+            </div>
+
+            <h3>Common Breakpoints</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Breakpoint</th>
+                        <th>Width</th>
+                        <th>Device</th>
+                        <th>Layout Strategy</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Mobile (Portrait)</strong></td>
+                        <td>320px - 480px</td>
+                        <td>Phones</td>
+                        <td>Single column, hamburger menu, stacked elements</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mobile (Landscape)</strong></td>
+                        <td>481px - 767px</td>
+                        <td>Phones rotated</td>
+                        <td>Still single column, consider 2-column for some content</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tablet</strong></td>
+                        <td>768px - 1023px</td>
+                        <td>iPads, tablets</td>
+                        <td>2-column layouts, visible navigation, sidebars</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Desktop</strong></td>
+                        <td>1024px - 1439px</td>
+                        <td>Laptops, desktops</td>
+                        <td>Multi-column, full navigation, generous spacing</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Large Desktop</strong></td>
+                        <td>1440px+</td>
+                        <td>Large monitors</td>
+                        <td>Max-width containers, prevent extreme line lengths</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="tip-box">
+                <strong>💡 Mobile-First Approach:</strong>
+                <p style="margin-top: 0.5rem;">Start designing for mobile, then progressively enhance for larger screens. This ensures the core experience works on the smallest, most constrained devices first.</p>
+                <div class="code-block" style="margin-top: 1rem;">
+/* Mobile-first CSS */
+.container {
+  width: 100%;          /* Mobile: full width */
+  padding: 1rem;
+}
+
+@media (min-width: 768px) {
+  .container {
+    width: 750px;       /* Tablet: fixed width */
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    width: 1000px;      /* Desktop: larger width */
+  }
+}</div>
+            </div>
+
+            <h3>Web-Specific Best Practices</h3>
+            <div class="device-comparison">
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">🌐</span>
+                        <div class="device-name">Navigation</div>
+                    </div>
+                    <ul style="line-height: 2; margin-left: 1.5rem;">
+                        <li><strong>Top nav bar:</strong> Horizontal, always visible</li>
+                        <li><strong>Sticky header:</strong> Stays on scroll for easy access</li>
+                        <li><strong>Mega menus:</strong> Show many options at once</li>
+                        <li><strong>Breadcrumbs:</strong> Show hierarchy, allow backtracking</li>
+                        <li><strong>Footer nav:</strong> Secondary links, sitemap</li>
+                    </ul>
+                </div>
+                
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">📝</span>
+                        <div class="device-name">Forms</div>
+                    </div>
+                    <ul style="line-height: 2; margin-left: 1.5rem;">
+                        <li><strong>Clear labels:</strong> Above or beside fields</li>
+                        <li><strong>Inline validation:</strong> Immediate feedback</li>
+                        <li><strong>Helpful errors:</strong> Specific, actionable messages</li>
+                        <li><strong>Progress indicators:</strong> Multi-step forms</li>
+                        <li><strong>Auto-save:</strong> Don't lose user's work</li>
+                    </ul>
+                </div>
+                
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">⚡</span>
+                        <div class="device-name">Performance</div>
+                    </div>
+                    <ul style="line-height: 2; margin-left: 1.5rem;">
+                        <li><strong>Lazy load images:</strong> Load on scroll</li>
+                        <li><strong>Optimize images:</strong> WebP format, compression</li>
+                        <li><strong>Minimize requests:</strong> Combine files</li>
+                        <li><strong>Cache assets:</strong> Faster repeat visits</li>
+                        <li><strong>Critical for MY:</strong> Varying internet speeds</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Malaysian Internet Context:</strong>
+                <p style="margin-top: 0.5rem;">Internet speeds vary widely across Malaysia. Urban areas have fast 4G/5G, but rural areas may have slower connections. Design for performance:</p>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>Optimize images aggressively</li>
+                    <li>Provide offline fallbacks where possible</li>
+                    <li>Show loading states clearly</li>
+                    <li>Don't auto-play videos (bandwidth concerns)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 2: Mobile Design -->
+        <section id="mobile">
+            <h2>📱 Part 2: Mobile & Small Device Design</h2>
+            
+            <h3>Mobile Design Principles</h3>
+            <p style="margin-bottom: 2rem;">Mobile isn't just "small desktop"—it requires different patterns, interactions, and considerations.</p>
+
+            <div class="device-comparison">
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">👍</span>
+                        <div class="device-name">Thumb-Friendly Zones</div>
+                    </div>
+                    <div style="background: var(--bg-light); padding: 1rem; border-radius: 8px;">
+                        <div style="text-align: center; margin-bottom: 1rem;">
+                            <span style="font-size: 3rem;">📱</span>
+                        </div>
+                        <div style="background: #D1FAE5; padding: 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; border-left: 4px solid var(--success);">
+                            <strong>✅ Easy to reach:</strong> Bottom 1/3 of screen
+                        </div>
+                        <div style="background: #FEF3C7; padding: 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; border-left: 4px solid var(--warning);">
+                            <strong>⚠️ Moderate:</strong> Middle 1/3 of screen
+                        </div>
+                        <div style="background: #FEE2E2; padding: 0.75rem; border-radius: 8px; border-left: 4px solid var(--warning);">
+                            <strong>❌ Hard to reach:</strong> Top 1/3 of screen
+                        </div>
+                        <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-gray);">
+                            Place primary actions in bottom zone for easy one-handed use!
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">📐</span>
+                        <div class="device-name">Touch Targets</div>
+                    </div>
+                    <table style="width: 100%; font-size: 0.9rem;">
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 0.75rem;"><strong>Minimum</strong></td>
+                            <td style="padding: 0.75rem;">44×44px (iOS)<br>48×48px (Android)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 0.75rem;"><strong>Comfortable</strong></td>
+                            <td style="padding: 0.75rem;">48×48px or larger</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 0.75rem;"><strong>Spacing</strong></td>
+                            <td style="padding: 0.75rem;">8px minimum between targets</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.75rem;"><strong>Hit Area</strong></td>
+                            <td style="padding: 0.75rem;">Can be larger than visual element</td>
+                        </tr>
+                    </table>
+                    <div style="background: #FEF3C7; padding: 1rem; border-radius: 8px; margin-top: 1rem; font-size: 0.85rem;">
+                        <strong>⚠️ Critical:</strong> Touch targets &lt;44px lead to 25% more tap errors!
+                    </div>
+                </div>
+                
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">🇲🇾</span>
+                        <div class="device-name">Malaysian Mobile Context</div>
+                    </div>
+                    <ul style="line-height: 2; margin-left: 1.5rem;">
+                        <li>One-handed use while eating (mamak culture!)</li>
+                        <li>On public transport (LRT, bus)</li>
+                        <li>Walking and using phone</li>
+                        <li>Varied lighting conditions</li>
+                        <li>Frequent interruptions</li>
+                        <li>Mixed device capabilities</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Touch Gestures & Interactions</h3>
+            <div class="gesture-grid">
+                <div class="gesture-card">
+                    <span class="gesture-icon">👆</span>
+                    <div class="gesture-name">Tap</div>
+                    <p class="gesture-desc">Primary action - select, activate, open</p>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-gray);">
+                        <strong>Use for:</strong> Buttons, links, cards, list items
+                    </div>
+                </div>
+                
+                <div class="gesture-card">
+                    <span class="gesture-icon">⏱️</span>
+                    <div class="gesture-name">Long Press</div>
+                    <p class="gesture-desc">Hold 0.5s for secondary actions</p>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-gray);">
+                        <strong>Use for:</strong> Context menus, options, delete confirmation
+                    </div>
+                </div>
+                
+                <div class="gesture-card">
+                    <span class="gesture-icon">👈</span>
+                    <div class="gesture-name">Swipe Left/Right</div>
+                    <p class="gesture-desc">Horizontal swipe for quick actions</p>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-gray);">
+                        <strong>Use for:</strong> Delete, archive, next/previous, carousel
+                    </div>
+                </div>
+                
+                <div class="gesture-card">
+                    <span class="gesture-icon">👇</span>
+                    <div class="gesture-name">Swipe Up/Down</div>
+                    <p class="gesture-desc">Vertical swipe for scrolling, sheets</p>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-gray);">
+                        <strong>Use for:</strong> Scroll, dismiss sheets, expand content
+                    </div>
+                </div>
+                
+                <div class="gesture-card">
+                    <span class="gesture-icon">🔄</span>
+                    <div class="gesture-name">Pull to Refresh</div>
+                    <p class="gesture-desc">Pull down from top to reload</p>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-gray);">
+                        <strong>Use for:</strong> Feeds, news, real-time content
+                    </div>
+                </div>
+                
+                <div class="gesture-card">
+                    <span class="gesture-icon">🔍</span>
+                    <div class="gesture-name">Pinch to Zoom</div>
+                    <p class="gesture-desc">Two-finger pinch to zoom in/out</p>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-gray);">
+                        <strong>Use for:</strong> Photos, maps, detailed content
+                    </div>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>💡 Gesture Best Practices:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li>Always provide button alternatives (not everyone knows gestures)</li>
+                    <li>Show visual hints on first use (tutorial overlay)</li>
+                    <li>Provide haptic feedback (vibration on long press)</li>
+                    <li>Don't hide critical functions in gestures only</li>
+                    <li>Test with actual users—gestures aren't always discoverable</li>
+                </ul>
+            </div>
+
+            <h3>Mobile Navigation Patterns</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Pattern</th>
+                        <th>When to Use</th>
+                        <th>Pros</th>
+                        <th>Cons</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Bottom Tab Bar</strong></td>
+                        <td>3-5 primary sections, frequent switching</td>
+                        <td>Thumb-friendly, always visible, clear</td>
+                        <td>Limited to 5 items, uses screen space</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Hamburger Menu</strong></td>
+                        <td>Many options, secondary navigation</td>
+                        <td>Saves space, handles many items</td>
+                        <td>Hidden, low discoverability, extra tap</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bottom Sheet</strong></td>
+                        <td>Contextual actions, filters</td>
+                        <td>Thumb-friendly, familiar gesture</td>
+                        <td>Temporary, covers content</td>
+                    </tr>
+                    <tr>
+                        <td><strong>FAB (Floating Button)</strong></td>
+                        <td>Primary action (add, create, compose)</td>
+                        <td>Prominent, always accessible</td>
+                        <td>Only one action, can obstruct content</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Swipe Navigation</strong></td>
+                        <td>Step-by-step flows, onboarding</td>
+                        <td>Natural gesture, clear progression</td>
+                        <td>Linear only, not for complex hierarchies</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>iOS vs Android Differences</h3>
+            <div class="device-comparison">
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">🍎</span>
+                        <div class="device-name">iOS Design</div>
+                    </div>
+                    <ul style="line-height: 2; margin-left: 1.5rem;">
+                        <li><strong>Navigation:</strong> Back button top-left or swipe from left edge</li>
+                        <li><strong>Tab bar:</strong> Bottom of screen</li>
+                        <li><strong>Font:</strong> SF Pro (system font)</li>
+                        <li><strong>Actions:</strong> Action sheets slide from bottom</li>
+                        <li><strong>Destructive:</strong> Red color for delete actions</li>
+                    </ul>
+                    <span class="tag ios">Follow Apple HIG</span>
+                </div>
+                
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">🤖</span>
+                        <div class="device-name">Android Design</div>
+                    </div>
+                    <ul style="line-height: 2; margin-left: 1.5rem;">
+                        <li><strong>Navigation:</strong> System back button (bottom), hamburger menu</li>
+                        <li><strong>Bottom nav:</strong> Common for primary sections</li>
+                        <li><strong>Font:</strong> Roboto (system font)</li>
+                        <li><strong>Actions:</strong> Dialogs appear center screen</li>
+                        <li><strong>FAB:</strong> Frequently used for primary action</li>
+                    </ul>
+                    <span class="tag android">Follow Material Design</span>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Don't Mix Platform Patterns:</strong>
+                <p style="margin-top: 0.5rem;">Users expect platform-specific patterns. An iOS back button in the top-left won't work well on Android (they use the system back button). Follow platform conventions unless you have a very good reason not to!</p>
+            </div>
+        </section>
+
+        <!-- Part 3: Prototyping -->
+        <section id="prototype">
+            <h2>✨ Part 3: High-Fidelity Prototyping</h2>
+            
+            <h3>What Makes a Prototype High-Fidelity?</h3>
+            <div class="device-comparison">
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">✅</span>
+                        <div class="device-name">High-Fidelity Includes</div>
+                    </div>
+                    <ul style="line-height: 2; margin-left: 1.5rem;">
+                        <li>✅ Realistic visuals (colors, typography, images)</li>
+                        <li>✅ Interactive (clickable, navigable)</li>
+                        <li>✅ Detailed components from style guide</li>
+                        <li>✅ Real or realistic content (not Lorem Ipsum)</li>
+                        <li>✅ All states (loading, error, success, empty)</li>
+                        <li>✅ Simulates final product closely</li>
+                    </ul>
+                </div>
+                
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">📊</span>
+                        <div class="device-name">Fidelity Levels</div>
+                    </div>
+                    <table style="width: 100%; font-size: 0.9rem;">
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 0.75rem;"><strong>Low</strong></td>
+                            <td style="padding: 0.75rem;">Paper sketches, simple wireframes</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 0.75rem;"><strong>Medium</strong></td>
+                            <td style="padding: 0.75rem;">Digital wireframes, basic clicks</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.75rem;"><strong>High</strong></td>
+                            <td style="padding: 0.75rem;">Full design, interactions, animations</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3>Figma Prototyping Tutorial</h3>
+            <div class="prototype-tutorial">
+                <h4 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">Create Your Assignment 2 Prototype</h4>
+                
+                <div class="tutorial-step">
+                    <span class="step-number">1</span>
+                    <div class="step-title">Set Up Frames (5 minutes)</div>
+                    <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                        <li>Create free account at <a href="https://figma.com" target="_blank" style="color: var(--primary); font-weight: 600;">figma.com</a></li>
+                        <li>New file → "Assignment 2 Prototype"</li>
+                        <li>Press <code style="background: var(--bg-light); padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: 600;">F</code> to create frames</li>
+                        <li>Choose: iPhone 14 Pro (mobile) OR Desktop (1440×1024)</li>
+                        <li>Name frames clearly: "Home", "Search", "Details", etc.</li>
+                    </ul>
+                </div>
+                
+                <div class="tutorial-step">
+                    <span class="step-number">2</span>
+                    <div class="step-title">Design Screens (Covered in Week 7)</div>
+                    <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                        <li>Apply your component library</li>
+                        <li>Use your defined color palette</li>
+                        <li>Apply typography scale</li>
+                        <li>Add real content (not Lorem Ipsum!)</li>
+                        <li>Include images and icons</li>
+                    </ul>
+                </div>
+                
+                <div class="tutorial-step">
+                    <span class="step-number">3</span>
+                    <div class="step-title">Add Interactions (15 minutes)</div>
+                    <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                        <li>Select element (e.g., button)</li>
+                        <li>Switch to <strong>Prototype</strong> tab (right panel)</li>
+                        <li>Click <strong>+</strong> next to Interactions</li>
+                        <li>Drag blue connector to destination frame</li>
+                        <li>Set trigger: <code style="background: var(--bg-light); padding: 0.25rem 0.5rem; border-radius: 4px;">On Click</code></li>
+                        <li>Set animation: <code style="background: var(--bg-light); padding: 0.25rem 0.5rem; border-radius: 4px;">Smart Animate</code> or <code style="background: var(--bg-light); padding: 0.25rem 0.5rem; border-radius: 4px;">Instant</code></li>
+                    </ul>
+                </div>
+                
+                <div class="tutorial-step">
+                    <span class="step-number">4</span>
+                    <div class="step-title">Add Overlays (10 minutes)</div>
+                    <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                        <li>Create modal/dialog frame</li>
+                        <li>Connect trigger element</li>
+                        <li>Set action: <code style="background: var(--bg-light); padding: 0.25rem 0.5rem; border-radius: 4px;">Open Overlay</code></li>
+                        <li>Set position: Center, Top, Bottom, etc.</li>
+                        <li>Set background: Darken to focus on modal</li>
+                        <li>Add close button to dismiss overlay</li>
+                    </ul>
+                </div>
+                
+                <div class="tutorial-step">
+                    <span class="step-number">5</span>
+                    <div class="step-title">Preview & Test (5 minutes)</div>
+                    <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                        <li>Click <strong>Play</strong> button (top right) ▶️</li>
+                        <li>Test all interactions work</li>
+                        <li>Try on actual mobile (Figma Mirror app)</li>
+                        <li>Share link with teammates for feedback</li>
+                    </ul>
+                </div>
+                
+                <div class="tutorial-step">
+                    <span class="step-number">6</span>
+                    <div class="step-title">Present Mode (Assignment 2)</div>
+                    <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                        <li>Click <strong>Share</strong> → Copy link</li>
+                        <li>Set permissions: "Anyone with link can view"</li>
+                        <li>Present in full-screen mode</li>
+                        <li>Practice your walkthrough!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>💡 What to Prototype:</strong>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
+                    <li><strong>Main user flows:</strong> 3-5 key scenarios from your research</li>
+                    <li><strong>Critical interactions:</strong> Most important tasks users will perform</li>
+                    <li><strong>Different states:</strong> Loading, error, success, empty states</li>
+                    <li><strong>Responsive layouts:</strong> Mobile AND desktop (or choose primary platform)</li>
+                    <li><strong>Edge cases:</strong> What happens when things go wrong?</li>
+                </ul>
+            </div>
+
+            <h3>Prototype States Checklist</h3>
+            <p style="margin-bottom: 1rem;">Before submitting Assignment 2, ensure you've designed all necessary states:</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+                <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--primary);">
+                    <h4 style="margin-bottom: 1rem;">Button States</h4>
+                    <ul class="checklist" style="font-size: 0.9rem;">
+                        <li>Normal</li>
+                        <li>Hover (desktop)</li>
+                        <li>Pressed/Active</li>
+                        <li>Loading</li>
+                        <li>Disabled</li>
+                        <li>Focus (keyboard)</li>
+                    </ul>
+                </div>
+                
+                <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--secondary);">
+                    <h4 style="margin-bottom: 1rem;">Form States</h4>
+                    <ul class="checklist" style="font-size: 0.9rem;">
+                        <li>Empty (placeholder)</li>
+                        <li>Filled</li>
+                        <li>Focus (typing)</li>
+                        <li>Error (with message)</li>
+                        <li>Success</li>
+                        <li>Disabled</li>
+                    </ul>
+                </div>
+                
+                <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--accent);">
+                    <h4 style="margin-bottom: 1rem;">Screen States</h4>
+                    <ul class="checklist" style="font-size: 0.9rem;">
+                        <li>Loading</li>
+                        <li>Empty</li>
+                        <li>Partial content</li>
+                        <li>Full/Ideal</li>
+                        <li>Error</li>
+                        <li>Offline</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz -->
+        <section id="quiz">
+            <h2>📝 Knowledge Check Quiz</h2>
+            <div style="background: var(--bg-light); border-radius: 20px; padding: 2rem; border: 1px solid var(--border);">
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>1. What are the three core principles of responsive design?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">Hint: Grids, images, and queries</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>2. Name 3 mobile-specific gestures and their uses.</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">Think: Tap, swipe, pinch, long press, pull to refresh</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>3. What is the minimum touch target size for mobile?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">iOS vs Android standards</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>4. How does navigation differ between web and mobile?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">Consider placement, visibility, and thumb reach</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>5. What is mobile-first design?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">Why start with mobile?</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>6. Name 3 states that should be designed for every screen.</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">Loading, error, empty, success, etc.</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>7. What are appropriate keyboard types for phone and email inputs?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">Mobile keyboards can be optimized</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>8. Why is offline functionality important for Malaysian users?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">Consider connectivity variations</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>9. What is a Progressive Web App (PWA)?</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">Web apps with app-like features</p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid var(--primary);">
+                    <strong>10. Name 3 differences between iOS and Android design patterns.</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-gray);">Navigation, actions, fonts, etc.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary -->
+        <section id="summary">
+            <h2>🎯 Week 8 Summary</h2>
+            <h3>Platform-Optimized Design & Prototypes</h3>
+            
+            <ul class="checklist">
+                <li>Responsive design adapts gracefully to all screen sizes</li>
+                <li>Mobile requires thumb-friendly, gesture-based interactions</li>
+                <li>Web and mobile have different patterns and conventions</li>
+                <li>High-fidelity prototypes simulate the final product realistically</li>
+                <li>All states (loading, error, empty, success) must be designed</li>
+                <li>Malaysian context demands mobile-first, connection-aware design</li>
+                <li>Platform conventions exist for good reason—follow them!</li>
+            </ul>
+
+            <h3 style="margin-top: 2rem;">What's Next: Week 9</h3>
+            <div class="device-comparison">
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">🧪</span>
+                        <div class="device-name">Usability Evaluation</div>
+                    </div>
+                    <p>Learn methods to test your designs with real users. Critical for validation!</p>
+                    <span class="tag both">⭐⭐⭐ Essential</span>
+                </div>
+                
+                <div class="device-mockup">
+                    <div class="device-header">
+                        <span class="device-icon">👥</span>
+                        <div class="device-name">User Testing</div>
+                    </div>
+                    <p>Conduct usability tests, gather feedback, iterate on designs.</p>
+                    <span class="tag both">⭐⭐⭐ Essential</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-grid">
+            <div class="footer-section">
+                <h3>📚 Resources</h3>
+                <a href="https://alistapart.com/article/responsive-web-design/" target="_blank">Responsive Web Design</a>
+                <a href="https://pttrns.com/" target="_blank">Mobile Design Patterns</a>
+                <a href="https://help.figma.com/" target="_blank">Figma Learning</a>
+                <a href="https://www.w3.org/WAI/" target="_blank">Web Accessibility</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>🎨 Design Systems</h3>
+                <a href="https://developer.apple.com/design/" target="_blank">Apple HIG (iOS)</a>
+                <a href="https://material.io/design" target="_blank">Material Design (Android)</a>
+                <a href="https://www.lukew.com/ff/entry.asp?1197" target="_blank">Touch Gestures Guide</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>🛠️ Tools</h3>
+                <a href="https://www.figma.com/" target="_blank">Figma (Free)</a>
+                <a href="https://responsively.app/" target="_blank">Responsive Testing</a>
+                <a href="https://webaim.org/resources/contrastchecker/" target="_blank">Contrast Checker</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>💬 Contact</h3>
+                <p>CS202 Human-Computer Interaction</p>
+                <p>Week 8: Web, Mobile & Prototyping</p>
+                <p style="margin-top: 1rem; color: var(--accent);">Assignment 2 Due—You've Got This! 🚀</p>
+            </div>
+        </div>
+        
+        <p style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-gray);">
+            © 2024 CS202 HCI Course | Design Phase Complete—Evaluation Next!
+        </p>
+    </div>
+
+    <script>
+        // Viewport demo
+        function setViewport(size) {
+            const display = document.getElementById('viewport-display');
+            const sizeText = document.getElementById('viewport-size');
+            const changesText = document.getElementById('layout-changes');
+            const buttons = document.querySelectorAll('.viewport-btn');
+            const navDemo = document.getElementById('nav-demo');
+            const contentDemo = document.getElementById('content-demo');
+            
+            // Update active button
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update display
+            display.className = 'viewport-display ' + size;
+            
+            if (size === 'mobile') {
+                sizeText.textContent = 'Mobile (375px)';
+                changesText.textContent = 'Single column, hamburger menu, stacked elements, full-width buttons';
+                navDemo.innerHTML = '<span style="font-size: 1.5rem;">☰</span><strong>Logo</strong><span>🔍</span>';
+                contentDemo.innerHTML = `
+                    <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 2px solid var(--border);"><strong>Content Block 1</strong></div>
+                    <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 2px solid var(--border);"><strong>Content Block 2</strong></div>
+                `;
+            } else if (size === 'tablet') {
+                sizeText.textContent = 'Tablet (768px)';
+                changesText.textContent = '2-column layouts possible, visible navigation, sidebars appear';
+                navDemo.innerHTML = '<strong>Logo</strong><span style="margin-left: auto; display: flex; gap: 1rem;"><a href="#" style="color: white; text-decoration: none;">Home</a><a href="#" style="color: white; text-decoration: none;">About</a><a href="#" style="color: white; text-decoration: none;">Services</a></span>';
+                contentDemo.innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="background: white; padding: 1rem; border-radius: 8px; border: 2px solid var(--border);"><strong>Content 1</strong></div>
+                        <div style="background: white; padding: 1rem; border-radius: 8px; border: 2px solid var(--border);"><strong>Content 2</strong></div>
+                    </div>
+                `;
+            } else {
+                sizeText.textContent = 'Desktop (1280px)';
+                changesText.textContent = 'Multi-column layouts, full navigation visible, generous spacing, grid layouts';
+                navDemo.innerHTML = '<strong>Logo</strong><span style="margin-left: auto; display: flex; gap: 2rem;"><a href="#" style="color: white; text-decoration: none;">Home</a><a href="#" style="color: white; text-decoration: none;">About</a><a href="#" style="color: white; text-decoration: none;">Services</a><a href="#" style="color: white; text-decoration: none;">Portfolio</a><a href="#" style="color: white; text-decoration: none;">Contact</a></span>';
+                contentDemo.innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                        <div style="background: white; padding: 1rem; border-radius: 8px; border: 2px solid var(--border);"><strong>Content 1</strong></div>
+                        <div style="background: white; padding: 1rem; border-radius: 8px; border: 2px solid var(--border);"><strong>Content 2</strong></div>
+                        <div style="background: white; padding: 1rem; border-radius: 8px; border: 2px solid var(--border);"><strong>Content 3</strong></div>
+                    </div>
+                `;
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+            
+            event.target.classList.add('active');
+        }
+
+        // Smooth scrolling
+        document.querySelectorAll('.nav-pill').forEach(pill => {
+            pill.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Animate on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>

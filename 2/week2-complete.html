@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 2: UI Design Fundamentals | CS202</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e11d48;
+            --primary-light: #fb7185;
+            --secondary: #f59e0b;
+            --accent: #fa709a;
+            --bg: #fafaf9;
+            --surface: #ffffff;
+            --text: #1c1917;
+            --text-light: #57534e;
+            --border: #e7e5e4;
+            --success: #22c55e;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --radius: 16px;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 10px 15px -3px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1), 0 20px 50px -12px rgba(0,0,0,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.7;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            background: var(--surface);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #e11d48 0%, #f59e0b 100%);
+            color: #fff;
+            padding: 60px 6vw;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 70% 30%, rgba(255,255,255,0.12) 0%, transparent 50%);
+            animation: shimmer 8s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-5%, 3%); }
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 900;
+            margin-bottom: 12px;
+            letter-spacing: -0.03em;
+            position: relative;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+
+        .back-link {
+            position: absolute;
+            top: 20px; left: 24px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.3s;
+            z-index: 2;
+        }
+
+        .back-link:hover { color: white; }
+
+        nav {
+            background: rgba(255,255,255,0.92);
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 8px 18px;
+            border-radius: 100px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+        }
+
+        nav a:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .content { padding: 48px 6vw }
+
+        section {
+            margin-bottom: 56px;
+            scroll-margin-top: 80px;
+        }
+
+        h2 {
+            font-size: 1.85em;
+            color: var(--primary);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        h3 {
+            font-size: 1.35em;
+            color: var(--text);
+            margin: 28px 0 15px;
+            font-weight: 700;
+        }
+
+        .info-box, .tip-box, .warning-box {
+            padding: 20px 24px;
+            border-radius: 12px;
+            margin: 24px 0;
+            border-left: 4px solid;
+            font-size: 0.95rem;
+        }
+
+        .info-box { background: #eff6ff; border-color: var(--info) }
+        .tip-box { background: #f0fdf4; border-color: var(--success) }
+        .warning-box { background: #fffbeb; border-color: var(--warning) }
+
+        .heuristic-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 24px 0;
+            padding-bottom: 0;
+        }
+
+        .heuristic-tab {
+            padding: 10px 18px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+
+        .heuristic-tab:hover { background: #fee2e2; border-color: var(--primary-light); }
+        .heuristic-tab.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .heuristic-content {
+            display: none;
+            padding: 28px;
+            background: var(--bg);
+            border-radius: var(--radius);
+            margin-top: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .heuristic-content.active { display: block }
+
+        .example-showcase {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .example-box {
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid;
+        }
+
+        .good-example { background: #f0fdf4; border-color: var(--success) }
+        .bad-example { background: #fef2f2; border-color: var(--error) }
+
+        .example-label {
+            font-weight: 700;
+            font-size: 1.05em;
+            margin-bottom: 12px;
+        }
+
+        .good-example .example-label { color: var(--success) }
+        .bad-example .example-label { color: var(--error) }
+
+        .principle-demo {
+            background: linear-gradient(135deg, var(--primary) 0%, #f59e0b 100%);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin: 32px 0;
+            color: #fff;
+        }
+
+        .demo-area {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 28px;
+            margin-top: 16px;
+            color: var(--text);
+        }
+
+        .interactive-button {
+            padding: 10px 24px;
+            margin: 8px;
+            border: none;
+            border-radius: 100px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-family: inherit;
+        }
+
+        .btn-consistent { background: var(--success); color: #fff }
+
+        .quiz-container {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin: 32px 0;
+            border: 1px solid var(--border);
+        }
+
+        .quiz-question {
+            margin: 20px 0;
+            padding: 24px;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .quiz-option {
+            padding: 12px 16px;
+            margin: 8px 0;
+            background: #eff6ff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            font-size: 0.95rem;
+        }
+
+        .quiz-option:hover { background: #dbeafe; border-color: var(--info) }
+        .quiz-option.correct { background: #dcfce7; border-color: var(--success) }
+        .quiz-option.incorrect { background: #fee2e2; border-color: var(--error) }
+
+        .page-footer {
+            background: linear-gradient(135deg, var(--primary) 0%, #f59e0b 100%);
+            color: white;
+            padding: 40px 6vw;
+            text-align: center;
+        }
+
+        .page-footer h3 { font-size: 1.3rem; font-weight: 800 }
+        .footer-divider {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width:768px) {
+            .example-showcase { grid-template-columns: 1fr }
+            header h1 { font-size: 1.8em }
+            .content { padding: 24px 4vw }
+            header { padding: 40px 4vw }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-link">← Course Home</a>
+            <h1>🎨 Week 2: User Interface Design Fundamentals</h1>
+            <p style="font-size:1.1em;opacity:0.9;position:relative">CS202 — Mastering the Principles of Effective UI Design</p>
+        </header>
+        <nav>
+            <ul>
+                <li><a href="#heuristics">Nielsen's Heuristics</a></li>
+                <li><a href="#principles">Design Principles</a></li>
+                <li><a href="#visual">Visual Design</a></li>
+                <li><a href="#gestalt">Gestalt</a></li>
+                <li><a href="#activity">Activity</a></li>
+                <li><a href="#quiz">Quiz</a></li>
+            </ul>
+        </nav>
+        <div class="content">
+<!-- SECTION 2 -->
+            <section id="heuristics">
+                <h2>📐 Part 1: Nielsen's 10 Usability Heuristics</h2>
+                <p>Jakob Nielsen's 10 usability heuristics are the gold standard for evaluating user interfaces. These
+                    are broad rules of thumb, not specific guidelines.</p>
+                <div class="info-box">
+                    <strong>💡 Why Heuristics Matter</strong><br>
+                    Heuristic evaluation is quick and cost-effective. 3-5 evaluators working independently can find
+                    75-85% of usability issues.
+                </div>
+
+                <h3>Interactive Heuristic Explorer</h3>
+                <div class="heuristic-tabs">
+                    <button class="heuristic-tab active" onclick="showHeuristic(0)">1. Visibility</button>
+                    <button class="heuristic-tab" onclick="showHeuristic(1)">2. Real-World Match</button>
+                    <button class="heuristic-tab" onclick="showHeuristic(2)">3. User Control</button>
+                    <button class="heuristic-tab" onclick="showHeuristic(3)">4. Consistency</button>
+                    <button class="heuristic-tab" onclick="showHeuristic(4)">5. Error Prevention</button>
+                    <button class="heuristic-tab" onclick="showHeuristic(5)">6. Recognition</button>
+                    <button class="heuristic-tab" onclick="showHeuristic(6)">7. Flexibility</button>
+                    <button class="heuristic-tab" onclick="showHeuristic(7)">8. Minimalist Design</button>
+                    <button class="heuristic-tab" onclick="showHeuristic(8)">9. Error Recovery</button>
+                    <button class="heuristic-tab" onclick="showHeuristic(9)">10. Help & Docs</button>
+                </div>
+
+                <div class="heuristic-content active" id="heuristic-0">
+                    <h3>1. Visibility of System Status</h3>
+                    <p><strong>The system should always keep users informed about what is going on, through appropriate
+                            feedback within reasonable time.</strong></p>
+                    <div class="example-showcase">
+                        <div class="example-box bad-example">
+                            <div class="example-label">❌ BAD: No Status Feedback</div>
+                            <ul>
+                                <li>Button clicks, nothing happens</li>
+                                <li>User clicks multiple times</li>
+                                <li>Accidentally submits 5 times!</li>
+                                <li>No progress indicator</li>
+                            </ul>
+                        </div>
+                        <div class="example-box good-example">
+                            <div class="example-label">✅ GOOD: Clear Status</div>
+                            <ul>
+                                <li>Button shows "Processing..."</li>
+                                <li>Progress bar visible</li>
+                                <li>Success message appears</li>
+                                <li>Confirmation number shown</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="info-box">
+                        <strong>🇲🇾 Malaysian Example:</strong> Touch 'n Go eWallet shows real-time payment status -
+                        "Processing..." then "Payment successful!" with checkmark.
+                    </div>
+                </div>
+
+                <div class="heuristic-content" id="heuristic-1">
+                    <h3>2. Match Between System and Real World</h3>
+                    <p><strong>Use the users' language, with familiar words, phrases, and concepts rather than
+                            system-oriented terms.</strong></p>
+                    <div class="example-showcase">
+                        <div class="example-box bad-example">
+                            <div class="example-label">❌ BAD: Technical Jargon</div>
+                            <p>ERROR 0x80004005: Failed to instantiate object</p>
+                        </div>
+                        <div class="example-box good-example">
+                            <div class="example-label">✅ GOOD: Plain Language</div>
+                            <p>Unable to open file. It may be corrupted. Try opening in another program or contact
+                                support.</p>
+                        </div>
+                    </div>
+                    <div class="info-box">
+                        <strong>🇲🇾 Cultural Context:</strong> Use "IC Number" not "National ID", "Top Up" for adding
+                        credit, RM not MYR.
+                    </div>
+                </div>
+
+                <div class="heuristic-content" id="heuristic-2">
+                    <h3>3. User Control and Freedom</h3>
+                    <p><strong>Users often make mistakes and need a clearly marked "emergency exit" without extended
+                            dialogue.</strong></p>
+                    <div class="tip-box">
+                        <strong>✨ Implementation:</strong> Always provide undo, redo, cancel. Let users back out of
+                        processes easily.
+                    </div>
+                </div>
+
+                <div class="heuristic-content" id="heuristic-3">
+                    <h3>4. Consistency and Standards</h3>
+                    <p><strong>Users shouldn't wonder whether different words, situations, or actions mean the same
+                            thing.</strong></p>
+                    <div class="info-box">
+                        <strong>💡 Three Types:</strong><br>
+                        • Internal: Within your app<br>
+                        • External: Platform conventions<br>
+                        • Industry: Common patterns
+                    </div>
+                </div>
+
+                <div class="heuristic-content" id="heuristic-4">
+                    <h3>5. Error Prevention</h3>
+                    <p><strong>Better than good error messages is careful design that prevents problems from
+                            occurring.</strong></p>
+                    <div class="example-showcase">
+                        <div class="example-box bad-example">
+                            <div class="example-label">❌ Allows Errors</div>
+                            <ul>
+                                <li>Delete button next to Save</li>
+                                <li>No confirmation</li>
+                                <li>Accepts invalid input</li>
+                            </ul>
+                        </div>
+                        <div class="example-box good-example">
+                            <div class="example-label">✅ Prevents Errors</div>
+                            <ul>
+                                <li>Separated dangerous actions</li>
+                                <li>"Are you sure?" dialogs</li>
+                                <li>Input validation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="heuristic-content" id="heuristic-5">
+                    <h3>6. Recognition Rather Than Recall</h3>
+                    <p><strong>Minimize memory load by making objects, actions, and options visible.</strong></p>
+                    <div class="info-box">
+                        <strong>🇲🇾 Example:</strong> Grab shows recent destinations - you recognize and select rather
+                        than remember and type addresses.
+                    </div>
+                </div>
+
+                <div class="heuristic-content" id="heuristic-6">
+                    <h3>7. Flexibility and Efficiency of Use</h3>
+                    <p><strong>Accelerators for experts while keeping interface simple for novices.</strong></p>
+                    <div class="tip-box">
+                        <strong>✨ Common Accelerators:</strong> Keyboard shortcuts, recent items, autocomplete,
+                        templates, bulk operations.
+                    </div>
+                </div>
+
+                <div class="heuristic-content" id="heuristic-7">
+                    <h3>8. Aesthetic and Minimalist Design</h3>
+                    <p><strong>Dialogues shouldn't contain irrelevant or rarely needed information.</strong></p>
+                    <div class="warning-box">
+                        <strong>⚠️ Warning:</strong> Early Malaysian government portals violated this with excessive
+                        animations and clutter. Modern redesigns embrace minimalism.
+                    </div>
+                </div>
+
+                <div class="heuristic-content" id="heuristic-8">
+                    <h3>9. Help Users Recognize, Diagnose, and Recover from Errors</h3>
+                    <p><strong>Error messages in plain language, indicating the problem precisely and suggesting
+                            solutions.</strong></p>
+                    <div class="example-showcase">
+                        <div class="example-box bad-example">
+                            <div class="example-label">❌ Cryptic Error</div>
+                            <p>Error: 0x8007045D</p>
+                        </div>
+                        <div class="example-box good-example">
+                            <div class="example-label">✅ Helpful Error</div>
+                            <p>Email couldn't be sent. Check the address for typos or try another method.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="heuristic-content" id="heuristic-9">
+                    <h3>10. Help and Documentation</h3>
+                    <p><strong>Even if the system can be used without documentation, provide easy-to-search help focused
+                            on user tasks.</strong></p>
+                    <div class="tip-box">
+                        <strong>✨ Effective Help:</strong> Tooltips, contextual ? icons, searchable knowledge base,
+                        video tutorials, live chat.
+                    </div>
+                </div>
+            </section>
+
+            <section id="principles">
+                <h2>⚡ Part 2: Core Design Principles</h2>
+
+                <h3>1. Consistency</h3>
+                <p>When interfaces are consistent, users transfer knowledge easily.</p>
+                <div class="principle-demo">
+                    <h4 style="color:#fff">Interactive Consistency Demo</h4>
+                    <div class="demo-area">
+                        <h4>✅ Consistent Buttons</h4>
+                        <button class="interactive-button btn-consistent">Save</button>
+                        <button class="interactive-button btn-consistent">Cancel</button>
+                        <button class="interactive-button btn-consistent">Delete</button>
+                        <p style="margin-top:15px;color:#666">All buttons look similar - users learn the pattern quickly
+                        </p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <strong>💡 Consistency reduces cognitive load by 40%!</strong> Users process information faster and
+                    make fewer errors.
+                </div>
+
+                <h3>2. Feedback</h3>
+                <p>System must respond to user actions with appropriate feedback.</p>
+                <div class="tip-box">
+                    <strong>✨ Timing Guidelines:</strong><br>
+                    • 0.1s: Feels instant<br>
+                    • 1-10s: Show progress indicator<br>
+                    • >10s: Show percentage complete
+                </div>
+
+                <h3>3. Affordance</h3>
+                <p>Elements should look like what they are - buttons should look clickable.</p>
+                <div class="warning-box">
+                    <strong>⚠️ Common Mistakes:</strong> Text that looks like a link but isn't clickable, buttons with
+                    no visual distinction, icons without labels.
+                </div>
+
+                <h3>4. Mapping</h3>
+                <p>Relationship between controls and their effects should be intuitive.</p>
+                <div class="info-box">
+                    <strong>🇲🇾 Example:</strong> Car AC controls positioned left/right match which zone they control -
+                    good mapping!
+                </div>
+            </section>
+
+            <section id="visual">
+                <h2>🖼️ Part 3: Visual Design Fundamentals</h2>
+
+                <h3>Visual Hierarchy</h3>
+                <p>Size, color, contrast, and position guide users' attention through a page.</p>
+                <div class="tip-box">
+                    <strong>✨ Creating Hierarchy:</strong><br>
+                    • Size: Larger = more important<br>
+                    • Color: Bright = attention-grabbing<br>
+                    • Contrast: High contrast stands out<br>
+                    • Position: Top-left seen first<br>
+                    • White space: More space = more important
+                </div>
+
+                <h3>Color Principles</h3>
+                <p>Color communicates meaning but must be used carefully for accessibility.</p>
+                <div class="warning-box">
+                    <strong>⚠️ Accessibility Rules:</strong><br>
+                    • Don't rely on color alone (8% of men are colorblind)<br>
+                    • WCAG AA: 4.5:1 contrast for normal text<br>
+                    • Use patterns/icons/text with color
+                </div>
+                <div class="info-box">
+                    <strong>🇲🇾 Cultural Colors in Malaysia:</strong><br>
+                    • Red: Lucky (Chinese), also danger<br>
+                    • Green: Islamic significance<br>
+                    • Yellow: Royalty (use carefully)<br>
+                    • Consider multi-ethnic audience
+                </div>
+
+                <h3>Typography</h3>
+                <p>Typography affects readability and comprehension.</p>
+                <div class="tip-box">
+                    <strong>✨ Best Practices:</strong><br>
+                    • Body text: Minimum 16px<br>
+                    • Line height: 1.5-1.6<br>
+                    • Line length: 50-75 characters<br>
+                    • Sans-serif for screens
+                </div>
+            </section>
+
+            <section id="gestalt">
+                <h2>🧠 Part 4: Gestalt Principles</h2>
+
+                <h3>1. Proximity</h3>
+                <p>Elements close together are perceived as related.</p>
+                <div class="info-box">
+                    <strong>Application:</strong> Group related form fields, separate sections with space, organize
+                    navigation by category.
+                </div>
+
+                <h3>2. Similarity</h3>
+                <p>Similar-looking elements are perceived as related.</p>
+                <div class="tip-box">
+                    <strong>Application:</strong> Consistent button colors, same color for all links, similar styling
+                    for list items.
+                </div>
+
+                <h3>3. Closure</h3>
+                <p>Brain completes incomplete shapes and patterns.</p>
+
+                <h3>4. Continuity</h3>
+                <p>Eye follows lines, curves, and paths.</p>
+
+                <h3>5. Figure/Ground</h3>
+                <p>We distinguish foreground from background.</p>
+                <div class="tip-box">
+                    <strong>Application:</strong> Use cards to separate content, sufficient contrast, shadows for depth.
+                </div>
+            </section>
+
+            <section id="activity">
+                <h2>🎯 Class Activity: Design Critique Circle</h2>
+                <div
+                    style="background:linear-gradient(135deg,#ffecd2 0%,#fcb69f 100%);border-radius:15px;padding:30px;margin:30px 0">
+                    <h3>Group Interface Critique Exercise</h3>
+                    <p><strong>Objective:</strong> Apply Nielsen's heuristics to evaluate real Malaysian interfaces.</p>
+                    <p style="margin-top:15px"><strong>Duration:</strong> 35 minutes (15 min analysis + 10 min gallery
+                        walk + 10 min discussion)</p>
+                    <h4>Instructions:</h4>
+                    <ol style="margin:15px 0 20px 30px;line-height:1.8">
+                        <li>Form groups of 3-4 students</li>
+                        <li>Analyze 4 interface screenshots</li>
+                        <li>For each, identify: 3 principles applied well ✅ and 3 principles violated ❌</li>
+                        <li>Reference specific heuristics (1-10)</li>
+                        <li>Gallery walk to view other groups' critiques</li>
+                        <li>Class discussion on common findings</li>
+                    </ol>
+                    <div style="background:#fff;padding:20px;border-radius:10px;margin-top:20px">
+                        <h4>Discussion Questions:</h4>
+                        <ul style="margin:15px 0 10px 30px;line-height:1.8">
+                            <li>Which usability issues were most common?</li>
+                            <li>Which heuristics seem most frequently violated?</li>
+                            <li>How would you prioritize fixes?</li>
+                            <li>What Malaysian-specific considerations did you notice?</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="quiz">
+                <h2>📝 Knowledge Check Quiz</h2>
+                <div class="quiz-container">
+                    <div class="quiz-question">
+                        <h4>Question 1: Name 3 of Nielsen's 10 usability heuristics</h4>
+                        <div class="quiz-option" onclick="checkAnswer(this,true)">A) Visibility of system status,
+                            Consistency, Error prevention</div>
+                        <div class="quiz-option" onclick="checkAnswer(this,false)">B) Make it pretty, Add animations,
+                            Use lots of colors</div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <h4>Question 2: What does "affordance" mean in UI design?</h4>
+                        <div class="quiz-option" onclick="checkAnswer(this,false)">A) How expensive the interface is
+                        </div>
+                        <div class="quiz-option" onclick="checkAnswer(this,true)">B) Visual cues that indicate how to
+                            interact with elements</div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <h4>Question 3: Why is consistency important?</h4>
+                        <div class="quiz-option" onclick="checkAnswer(this,false)">A) It makes interfaces look boring
+                        </div>
+                        <div class="quiz-option" onclick="checkAnswer(this,true)">B) It reduces cognitive load and helps
+                            users learn faster</div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <h4>Question 4: What is visual hierarchy?</h4>
+                        <div class="quiz-option" onclick="checkAnswer(this,true)">A) Guiding users' attention and
+                            showing element importance</div>
+                        <div class="quiz-option" onclick="checkAnswer(this,false)">B) Making text different sizes
+                            randomly</div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <h4>Question 5: Good design requires lots of decoration</h4>
+                        <div class="quiz-option" onclick="checkAnswer(this,false)">A) True</div>
+                        <div class="quiz-option" onclick="checkAnswer(this,true)">B) False - Good design is about
+                            clarity and minimalism</div>
+                    </div>
+                    <div id="score"
+                        style="display:none;padding:20px;background:#667eea;color:#fff;border-radius:10px;text-align:center;margin-top:20px">
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <div
+                    style="background:linear-gradient(135deg,#a8edea 0%,#fed6e3 100%);border-radius:15px;padding:30px;margin:30px 0">
+                    <h2 style="color:#333">🎓 Design Principle Cheat Sheet</h2>
+                    <div style="background:#fff;padding:20px;border-radius:10px;margin:15px 0">
+                        <p><strong>✅ Consistency</strong> - Same things look and work the same</p>
+                        <p><strong>✅ Feedback</strong> - System responds immediately</p>
+                        <p><strong>✅ Affordance</strong> - Visual cues show how to interact</p>
+                        <p><strong>✅ Mapping</strong> - Controls match their effects</p>
+                        <p><strong>✅ Visibility</strong> - Important things are easy to find</p>
+                        <p><strong>✅ Simplicity</strong> - Remove unnecessary complexity</p>
+                        <p><strong>✅ Hierarchy</strong> - Guide attention with visual weight</p>
+                        <p><strong>✅ Accessibility</strong> - Design for all users</p>
+                    </div>
+                </div>
+
+                <div
+                    style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;border-radius:15px;padding:30px;margin:30px 0">
+                    <h2 style="color:#fff">🚀 What to Learn Next: Week 3</h2>
+                    <div style="background:rgba(255,255,255,.2);border-radius:10px;padding:20px;margin:15px 0">
+                        <h3 style="color:#fff">Requirements Gathering (⭐⭐⭐ Essential)</h3>
+                        <p>Learn how to understand what users need before designing. Foundation for all projects!</p>
+                    </div>
+                    <div style="background:rgba(255,255,255,.2);border-radius:10px;padding:20px;margin:15px 0">
+                        <h3 style="color:#fff">User Research Methods (⭐⭐⭐ Essential)</h3>
+                        <p>Master interviews, surveys, observation to gather genuine user insights.</p>
+                    </div>
+                </div>
+
+                <div style="background:#f5f5f5;border-radius:15px;padding:30px;margin:30px 0">
+                    <h2 style="color:#667eea">📚 Resources</h2>
+                    <a href="https://www.nngroup.com/articles/ten-usability-heuristics/"
+                        style="display:block;padding:15px;margin:10px 0;background:#fff;border-radius:10px;color:#667eea;text-decoration:none">📖
+                        Nielsen's 10 Usability Heuristics</a>
+                    <a href="https://lawsofux.com/"
+                        style="display:block;padding:15px;margin:10px 0;background:#fff;border-radius:10px;color:#667eea;text-decoration:none">📖
+                        Laws of UX</a>
+                    <a href="https://www.w3.org/WAI/WCAG21/quickref/"
+                        style="display:block;padding:15px;margin:10px 0;background:#fff;border-radius:10px;color:#667eea;text-decoration:none">📖
+                        WCAG Guidelines</a>
+
+                    <div
+                        style="background:#fff3cd;padding:20px;border-radius:10px;border-left:5px solid #ffc107;margin-top:20px">
+                        <h4>📝 Assignment for Next Week:</h4>
+                        <ul style="margin:15px 0 10px 30px;line-height:1.8">
+                            <li>Interview 2 people about their favorite app</li>
+                            <li>Document their responses</li>
+                            <li>Think about requirements for Assignment 1</li>
+                            <li>Read: Requirements chapter from textbook</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <div class="page-footer">
+                <h3>🎨 Congratulations on Mastering UI Design Principles!</h3>
+                <p style="font-size:1.1em;margin-top:15px">You now have a solid foundation in design principles!</p>
+                <p style="margin-top:20px">Ready for Week 3: User Research! 👋</p>
+                <div class="footer-divider">
+                    <p>CS202: Human-Computer Interaction | Week 2</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showHeuristic(index) {
+            document.querySelectorAll('.heuristic-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.heuristic-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('heuristic-' + index).classList.add('active');
+            document.querySelectorAll('.heuristic-tab')[index].classList.add('active');
+        }
+        let score = 0, answered = 0;
+        function checkAnswer(el, correct) {
+            const opts = el.parentElement.querySelectorAll('.quiz-option');
+            opts.forEach(o => o.style.pointerEvents = 'none');
+            if (correct) {
+                el.classList.add('correct');
+                score++;
+            } else {
+                el.classList.add('incorrect');
+                opts.forEach(o => { if (o.onclick.toString().includes('true')) o.classList.add('correct') });
+            }
+            answered++;
+            if (answered == 5) {
+                const pct = score / 5 * 100;
+                let msg = pct >= 80 ? '🎉 Excellent! You mastered the principles!' : pct >= 60 ? '👍 Good work! Review missed topics.' : '📚 Keep studying!';
+                document.getElementById('score').innerHTML = `<strong>Score: ${score}/5 (${pct}%)</strong><br>${msg}`;
+                document.getElementById('score').style.display = 'block';
+            }
+        }
+        document.querySelectorAll('nav a').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+
+</html>
